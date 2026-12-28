@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Family calendar</title>
+<style>
+:root{--bg:#e9f1ef;--ink:#12343b;--card:#fff;--hi:#ffcf4d;--line:#b7ccc8}
+*{box-sizing:border-box}
+body{margin:0;padding:3vmin;background:var(--bg);color:var(--ink);font:18px/1.4 system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:end;flex-wrap:wrap;gap:12px}
+#time{font-size:clamp(64px,14vw,160px);font-weight:200;line-height:1}
+#date{font-size:24px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:3vmin;margin-top:3vmin}
+section{background:var(--card);border-radius:12px;padding:16px}
+section.b{background:var(--hi);color:#12343b}
+h2{margin:0 0 8px;font-size:22px}
+li{list-style:none;border-top:1px solid var(--line);padding:12px 0;cursor:pointer}
+ul{margin:0;padding:0}
+button,input,select{font:inherit;padding:10px 14px;border-radius:8px;border:1px solid var(--line)}
+button{background:var(--ink);color:#fff;cursor:pointer}
+dialog{border:0;border-radius:12px;width:min(92vw,420px)}
+label{display:block;margin:10px 0}
+label input,label select{width:100%}
+#night{position:fixed;inset:0;background:#000;color:#333;display:none;place-items:center;font-size:80px}
+</style>
+</head>
+<body>
+<header>
+  <div><div id="time"></div><div id="date"></div></div>
+  <div><button id="add">Add</button> <button id="setup">Settings</button></div>
+</header>
+<p id="status" role="status"></p>
+<main>
+  <section><h2>Today</h2><ul id="today"></ul></section>
+  <section class="b"><h2>Birthdays coming up</h2><ul id="bdays"></ul></section>
+  <section><h2>Next 7 days</h2><ul id="week"></ul></section>
+</main>
+
+<dialog id="edit"><form method="dialog">
+  <label>Type<select id="kind"><option value="event">Timetable item</option><option value="birthday">Birthday</option></select></label>
+  <label>Name<input id="title" placeholder="Swimming, or Sam"></label>
+  <label>Date<input id="day" type="date"></label>
+  <label class="t">Start (leave blank for all day)<input id="start" type="time"></label>
+  <label class="t">End<input id="end" type="time"></label>
+  <label class="t">Repeat<select id="repeat"><option value="">Never</option><option value="weekly">Every week</option></select></label>
+  <button value="save">Save</button> <button value="delete" id="del">Delete</button> <button value="">Cancel</button>
+</form></dialog>
+
+<dialog id="cfg"><form method="dialog">
+  <label>Apps Script web app link<input id="url" type="url"></label>
+  <label>Your secret password<input id="key" type="password"></label>
+  <label>Night starts<input id="from" type="time"></label>
+  <label>Night ends<input id="to" type="time"></label>
+  <button value="save">Save</button> <button value="">Cancel</button>
+</form></dialog>
+<div id="night"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+let cfg={url:'',key:'',from:'21:00',to:'06:00'};
+try{Object.assign(cfg,JSON.parse(localStorage.cal||'{}'))}catch(e){}
+let editing=null, wakeUntil=0;
+
+async function api(data){
+  const r=await fetch(cfg.url,{method:'POST',body:JSON.stringify({...data,key:cfg.key})});
+  const j=await r.json();
+  if(j.error) throw new Error(j.error);
+  return j;
+}
+const iso=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const nice=s=>new Date(s+'T00:00').toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'});
+
+function fill(id,items,text,empty){
+  const ul=$(id); ul.textContent='';
+  if(!items.length) ul.textContent=empty;
+  items.forEach(e=>{
+    const li=document.createElement('li');
+    li.textContent=text(e); li.tabIndex=0;
+    li.onclick=()=>open(e);
+    li.onkeydown=k=>{if(k.key==='Enter')open(e)};
+    ul.append(li);
+  });
+}
+async function load(){
+  if(!cfg.url){$('status').textContent='Tap Settings to connect your calendar.';return}
+  try{
+    const {events}=await api({action:'list'});
+    const today=iso(new Date()), soon=iso(new Date(Date.now()+7*864e5));
+    const time=e=>e.start||'All day';
+    fill('today',events.filter(e=>e.date===today),e=>`${time(e)}  ${e.title}`,'Nothing on today.');
+    fill('week',events.filter(e=>!e.birthday&&e.date>today&&e.date<=soon),e=>`${nice(e.date)}, ${time(e)}: ${e.title}`,'Nothing planned.');
+    fill('bdays',events.filter(e=>e.birthday).slice(0,8),e=>`${e.date===today?'Today':nice(e.date)}: ${e.title}`,'No birthdays yet. Tap Add.');
+    $('status').textContent='';
+  }catch(err){$('status').textContent="Couldn't reach your calendar: "+err.message}
+}
+
+function kindChanged(){document.querySelectorAll('.t').forEach(l=>l.hidden=$('kind').value==='birthday')}
+$('kind').onchange=kindChanged;
+function open(e){
+  if(e&&!e.editable){alert('Please change this one in Google Calendar.');return}
+  editing=e||null;
+  $('kind').value=e&&e.birthday?'birthday':'event';
+  $('title').value=e?e.title.replace(/['’]s birthday$/i,''):'';
+  $('day').value=e?e.date:iso(new Date());
+  $('start').value=e?e.start:''; $('end').value=e?e.end:'';
+  $('repeat').value=e&&e.repeats&&!e.birthday?'weekly':'';
+  $('del').hidden=!e; kindChanged(); $('edit').returnValue=''; $('edit').showModal();
+}
+$('add').onclick=()=>open();
+$('edit').onclose=async()=>{
+  const v=$('edit').returnValue;
+  if(!v) return;
+  if(v==='delete'&&!confirm(editing.repeats?'Delete every repeat of this?':'Delete this?')) return;
+  $('status').textContent='Saving...';
+  try{
+    await api({action:v,old:editing&&{id:editing.id,repeats:editing.repeats},
+      kind:$('kind').value,title:$('title').value.trim(),date:$('day').value,
+      start:$('start').value,end:$('end').value,repeat:$('repeat').value});
+    await load();
+  }catch(err){$('status').textContent="That didn't save: "+err.message}
+};
+
+$('setup').onclick=()=>{['url','key','from','to'].forEach(k=>$(k).value=cfg[k]);$('cfg').returnValue='';$('cfg').showModal()};
+$('cfg').onclose=()=>{
+  if($('cfg').returnValue!=='save') return;
+  ['url','key','from','to'].forEach(k=>cfg[k]=$(k).value.trim());
+  try{localStorage.cal=JSON.stringify(cfg)}catch(e){}
+  keepAwake(); load();
+};
+
+async function keepAwake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();load()}});
+document.addEventListener('click',keepAwake,{once:true});
+$('night').onclick=()=>{wakeUntil=Date.now()+60000;tick()};
+
+function tick(){
+  const n=new Date(), t=n.toTimeString().slice(0,5);
+  $('time').textContent=t;
+  $('date').textContent=n.toLocaleDateString('en-AU',{weekday:'long',day:'numeric',month:'long'});
+  const night=cfg.from>cfg.to?(t>=cfg.from||t<cfg.to):(t>=cfg.from&&t<cfg.to);
+  $('night').style.display=night&&Date.now()>wakeUntil?'grid':'none';
+  $('night').textContent=t;
+}
+tick();setInterval(tick,5000);setInterval(load,300000);keepAwake();load();
+</script>
+</body>
+</html>
