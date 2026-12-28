@@ -1,0 +1,77 @@
+name: Update sports
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/s.py <<'PY'
+          import json, datetime as dt, urllib.request
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'family-calendar'})
+              return json.load(urllib.request.urlopen(req, timeout=30))
+          try: data = json.load(open('sports.json'))
+          except Exception: data = {}
+          now = dt.datetime.now(dt.timezone.utc)
+          J = 'https://api.jolpi.ca/ergast/f1/'
+          try:
+              old = {x['id']: x for x in data.get('f1', [])}
+              out = []
+              for year in (now.year, now.year + 1):
+                  for r in get(f'{J}{year}.json')['MRData']['RaceTable']['Races']:
+                      key = f"{year}-{r['round']}"
+                      at = r['date'] + 'T' + r.get('time', '12:00:00Z')
+                      item = {'id': key, 'name': r['raceName'], 'at': at, 'report': old.get(key, {}).get('report', '')}
+                      age = now - dt.datetime.fromisoformat(at.replace('Z', '+00:00'))
+                      if age.total_seconds() > 3600 and (not item['report'] or age.days < 3):
+                          res = get(f"{J}{year}/{r['round']}/results.json")['MRData']['RaceTable']['Races']
+                          if res:
+                              rows = res[0]['Results']
+                              who = lambda p: p['Driver']['givenName'] + ' ' + p['Driver']['familyName']
+                              text = '. '.join(f'{n}, {who(p)}' for n, p in zip(['First', 'Second', 'Third', 'Fourth'], rows))
+                              for p in rows:
+                                  lap = p.get('FastestLap', {})
+                                  if lap.get('rank') == '1':
+                                      text += f". Fastest lap, {lap['Time']['time']} by {who(p)}"
+                              item['report'] = text
+                      out.append(item)
+              if out: data['f1'] = out
+          except Exception as e: print('::warning::F1 failed:', e)
+          games = {x['id']: x for x in data.get('bbl', [])}
+          for n in range(-5, 60):
+              day = (now + dt.timedelta(days=n)).strftime('%Y%m%d')
+              try:
+                  events = get(f'https://site.api.espn.com/apis/site/v2/sports/cricket/8044/scoreboard?dates={day}').get('events', [])
+                  for ev in events:
+                      teams = ev['competitions'][0]['competitors']
+                      status = ev['competitions'][0].get('status') or ev.get('status', {})
+                      report = ''
+                      if status.get('type', {}).get('state') == 'post':
+                          scores = ', '.join(f"{t['team']['displayName']} {t.get('score', '')}" for t in teams)
+                          report = scores + '. ' + status.get('summary', status['type'].get('detail', ''))
+                      games[ev['id']] = {'id': ev['id'], 'name': ' v '.join(t['team']['displayName'] for t in teams), 'at': ev['date'], 'report': report}
+              except Exception as e: print('::warning::BBL failed', day, e)
+          data['bbl'] = list(games.values())
+          print('F1:', len(data.get('f1', [])), 'BBL:', len(data['bbl']))
+          json.dump(data, open('sports.json', 'w'))
+          PY
+          python3 /tmp/s.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name sports-bot
+          git config user.email actions@users.noreply.github.com
+          git add sports.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update sports"
+            git pull --rebase
+            git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Site republish failed"
+          fi
