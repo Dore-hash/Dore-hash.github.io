@@ -81,14 +81,32 @@ aside{width:250px;padding:14px 10px;display:flex;flex-direction:column;gap:18px;
 #music iframe{width:100%;height:420px;border:0;border-radius:12px;margin-top:14px}
 [hidden]{display:none!important}
 @media(max-width:800px){aside{width:auto;padding:8px}#mini,#next{display:none}#main{flex-direction:column}}
+/* buttons */
+button{font-size:14px;height:40px;padding:0 18px;border:1px solid var(--line);border-radius:20px;transition:background .15s}
+button:where(:not(.ev,.now,.sw button):hover){background:#f1f3f4}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.seg button{border:0;border-radius:0;height:38px;outline-offset:-3px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true],nav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 18%,#fff);color:#202124;outline:0}
+.icon{display:inline-flex;align-items:center;gap:8px}
+.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#prev,#fwd{width:40px;padding:0;border-radius:50%;font-size:24px}
+#add{height:52px;border:0;border-radius:16px;font-size:15px}
+.sw button{width:36px;height:36px;padding:0;border-radius:50%}
+.sw button:hover{filter:brightness(1.15)}
+#mini button{height:30px;padding:0;font-size:12px}
+.ev{height:auto;font-size:13px;padding:3px 6px;border:0;border-radius:4px}
+.ev:hover{filter:brightness(1.08)}
+textarea{width:100%;height:160px;font:13px monospace}
 </style>
 </head>
 <body>
 <header>
   <button id="prev" aria-label="Previous">‹</button><button id="now">Today</button><button id="fwd" aria-label="Next">›</button>
   <h1 id="title"></h1>
-  <button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button>
-  <nav><button id="tabcal" aria-pressed="true">Calendar</button> <button id="tabmusic" aria-pressed="false">Music</button></nav><button id="read">Read my day</button><button id="opts">Settings</button>
+  <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
+  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Music</button></nav><button id="read" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
 <div id="main">
   <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
@@ -123,12 +141,19 @@ aside{width:250px;padding:14px 10px;display:flex;flex-direction:column;gap:18px;
   <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
   <label>Night starts<input id="from" type="time"></label>
   <label>Night ends<input id="to" type="time"></label>
+  <p><button type="button" id="imp">Import timetable</button></p>
   <p><button type="button" id="backup">Download backup</button></p>
   <label>Restore a backup<input id="restore" type="file" accept=".json"></label>
   <button value="save">Save</button> <button value="">Cancel</button>
 </form></dialog>
 <dialog id="game"><form method="dialog">
   <h2 id="gname"></h2><p id="gwhen"></p><div id="gbody"></div><button>Close</button>
+</form></dialog>
+<dialog id="import"><form method="dialog">
+  <h2>Import timetable</h2>
+  <label>Monday of your first Week A<input id="weeka" type="date"></label>
+  <label>Paste your timetable lines<textarea id="lines" placeholder="A,Mon,08:40,09:30,Maths,B12"></textarea></label>
+  <button type="button" id="doimport">Import</button> <button>Cancel</button>
 </form></dialog>
 <div id="night"></div>
  
@@ -331,8 +356,7 @@ function mini(){
 function tab(music){
   $('music').hidden=!music;$('main').hidden=music;
   $('tabmusic').setAttribute('aria-pressed',music);$('tabcal').setAttribute('aria-pressed',!music);
-  ['prev','now','fwd','title','read'].forEach(i=>$(i).hidden=music);
-  document.querySelectorAll('[data-v]').forEach(b=>b.hidden=music);
+  ['prev','now','fwd','title','read','views'].forEach(i=>$(i).hidden=music);
   if(music&&data.spotify&&$('player').hidden) player(data.spotify);
 }
 function player(link){
@@ -411,6 +435,27 @@ $('settings').onclose=()=>{
   if($('settings').returnValue!=='save') return;
   data.accent=picked.accent;data.f1=$('f1').checked;data.bbl=$('bbl').checked;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);
   save();render();tick();updateSports();
+};
+$('imp').onclick=()=>{$('settings').close();$('import').showModal()};
+function importLines(text,weekA){
+  const days=['mon','tue','wed','thu','fri'], out=[], bad=[];
+  for(const line of text.split('\n').map(x=>x.trim()).filter(Boolean)){
+    const [week,day,start,end,subject,...place]=line.split(',').map(x=>x.trim());
+    const i=days.indexOf((day||'').slice(0,3).toLowerCase());
+    if(!/^[AB]$/i.test(week)||i<0||!/^\d\d:\d\d$/.test(start)||!/^\d\d:\d\d$/.test(end)||!subject){bad.push(line);continue}
+    const room=place.join(', ');
+    out.push({kind:'event',name:room?`${subject} (${room})`:subject,date:iso(add(parse(weekA),i+(week.toUpperCase()==='B'?7:0))),start,end,repeat:'fortnightly',colour:Object.values(COLOURS)[[...subject].reduce((a,c)=>a+c.charCodeAt(0),0)%8],pause:true,imported:true});
+  }
+  return {out,bad};
+}
+$('doimport').onclick=()=>{
+  const a=$('weeka').value;
+  if(!a||parse(a).getDay()!==1){alert('Choose a Monday for your first Week A.');return}
+  const {out,bad}=importLines($('lines').value,a);
+  if(bad.length){alert('Please check these lines:\n'+bad.slice(0,5).join('\n'));return}
+  if(!out.length){alert('Paste your timetable lines first.');return}
+  data.events=data.events.filter(e=>!e.imported).concat(out);
+  save();render();$('import').close();alert(out.length+' classes added.');
 };
 $('backup').onclick=()=>{
   const a=document.createElement('a');
