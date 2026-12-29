@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My calendar</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
 <style>
 :root{--accent:#1f6f8b;--on:#fff;--line:#d8dde3;--ink:#18222d}
 *{box-sizing:border-box}
@@ -45,6 +46,41 @@ button{border-color:var(--line);border-radius:20px}
 .sw button[aria-pressed=true]{outline:3px solid var(--ink)}
 .sw{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
 .sw button{width:42px;height:42px;border-radius:50%;padding:0}
+#game{border-top:8px solid;padding:22px}
+#game h2{margin:0;font-size:22px}
+#gwhen{margin:4px 0 16px;color:#5f6368}
+.row{display:flex;justify-content:space-between;gap:16px;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.row strong{text-align:right}
+#game button{margin-top:16px;float:right}
+/* Google Calendar style */
+:root{--tint:#fff;--line:#dadce0}
+body{font-family:Roboto,Arial,sans-serif;color:#3c4043}
+header,#next{background:#fff;color:#3c4043}
+header{border-bottom:1px solid var(--line)}
+h1{flex:0 0 270px;order:0;text-align:left;font-size:22px;color:#3c4043;margin-right:auto}
+button{background:#fff;border-radius:18px;font-weight:500}
+#prev,#fwd{border:0;font-size:24px;padding:4px 14px}
+#add{background:#fff;color:#3c4043;border:0;border-radius:16px;box-shadow:0 1px 3px #0005;padding:14px 26px;align-self:flex-start}
+#add::before{content:"+";color:var(--accent);font-size:26px;margin-right:10px;vertical-align:-3px}
+nav button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 16%,#fff);border-color:var(--accent)}
+#main{flex:1;display:flex;min-height:0}
+aside{width:250px;padding:14px 10px;display:flex;flex-direction:column;gap:18px;overflow:auto}
+#next{border:0;border-left:4px solid var(--accent);padding:4px 10px;font-size:14px}
+#mini{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px}
+#mini strong{grid-column:1/-1;text-align:left;padding:0 6px 8px;font-size:14px}
+#mini button{border:0;padding:0;height:30px;border-radius:50%;font-weight:400}
+#mini button.dim{color:#9aa0a6}
+#mini button.now{background:var(--accent);color:var(--on)}
+#view{border-left:1px solid var(--line)}
+.cell,.other{background:#fff}.other{color:#9aa0a6}
+.month .cell{text-align:center}.month .ev{text-align:left}
+.head{background:#fff;box-shadow:none;text-transform:uppercase;font-size:12px;color:#70757a}
+.hour{color:#70757a;font-size:11px;text-align:right}
+#music{flex:1;padding:20px;max-width:800px;width:100%;margin:auto;overflow:auto}
+#music input{width:100%;margin-bottom:10px}
+#music iframe{width:100%;height:420px;border:0;border-radius:12px;margin-top:14px}
+[hidden]{display:none!important}
+@media(max-width:800px){aside{width:auto;padding:8px}#mini,#next{display:none}#main{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -52,11 +88,21 @@ button{border-color:var(--line);border-radius:20px}
   <button id="prev" aria-label="Previous">‹</button><button id="now">Today</button><button id="fwd" aria-label="Next">›</button>
   <h1 id="title"></h1>
   <button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button>
-  <button id="add">Add</button><button id="read">Read my day</button><button id="opts">Settings</button>
+  <nav><button id="tabcal" aria-pressed="true">Calendar</button> <button id="tabmusic" aria-pressed="false">Music</button></nav><button id="read">Read my day</button><button id="opts">Settings</button>
 </header>
-<div id="next"></div>
-<div id="view"></div>
-
+<div id="main">
+  <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
+  <div id="view"></div>
+</div>
+<section id="music" hidden>
+  <h2>Music</h2>
+  <label for="link">Paste a Spotify playlist, album or song link</label>
+  <input id="link" type="url" placeholder="https://open.spotify.com/playlist/...">
+  <button id="load">Load</button>
+  <a href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify</a>
+  <iframe id="player" title="Spotify player" allow="autoplay; encrypted-media; fullscreen" hidden></iframe>
+</section>
+ 
 <dialog id="edit"><form method="dialog">
   <label>Type<select id="kind"><option value="event">Timetable or event</option><option value="birthday">Birthday</option><option value="holiday">Holidays</option></select></label>
   <label>Name<input id="name"></label>
@@ -69,25 +115,29 @@ button{border-color:var(--line);border-radius:20px}
   <div>Colour<div class="sw" id="colour"></div></div>
   <button value="save">Save</button> <button value="delete" id="del">Delete</button> <button value="">Cancel</button>
 </form></dialog>
-
+ 
 <dialog id="settings"><form method="dialog">
   <div>Calendar colour<div class="sw" id="accent"></div></div>
   <label><input id="f1" type="checkbox" style="width:auto"> Show F1 races</label>
   <label><input id="bbl" type="checkbox" style="width:auto"> Show Big Bash games</label>
+  <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
   <label>Night starts<input id="from" type="time"></label>
   <label>Night ends<input id="to" type="time"></label>
   <p><button type="button" id="backup">Download backup</button></p>
   <label>Restore a backup<input id="restore" type="file" accept=".json"></label>
   <button value="save">Save</button> <button value="">Cancel</button>
 </form></dialog>
+<dialog id="game"><form method="dialog">
+  <h2 id="gname"></h2><p id="gwhen"></p><div id="gbody"></div><button>Close</button>
+</form></dialog>
 <div id="night"></div>
-
+ 
 <script>
 const $=id=>document.getElementById(id);
-let data={events:[],accent:'#1f6f8b',from:'21:00',to:'06:00',view:'month',f1:true,bbl:true};
+let data={events:[],accent:'#1a73e8',from:'21:00',to:'06:00',view:'month',f1:true,bbl:true,hours:'24'};
 try{Object.assign(data,JSON.parse(localStorage.getItem('mycal')||'{}'))}catch(e){}
 let shown=new Date(), editing=null, awakeUntil=0, lastDay='';
-
+ 
 function save(){try{localStorage.setItem('mycal',JSON.stringify(data))}catch(e){alert("This browser couldn't save. Turn off private browsing.")}}
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -96,8 +146,8 @@ const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const monday=d=>add(d,-((d.getDay()+6)%7));
 const show=(d,o)=>d.toLocaleDateString('en-AU',o);
 const textOn=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return r*.299+g*.587+b*.114>150?'#000':'#fff'};
-
-const COLOURS={Red:'#c62828',Orange:'#ef6c00',Yellow:'#f9c80e',Green:'#2e7d32',Teal:'#1f6f8b',Blue:'#1565c0',Purple:'#6a1b9a',Pink:'#d81b60',Grey:'#546e7a',Black:'#212121'};
+ 
+const COLOURS={Red:'#c62828',Orange:'#ef6c00',Yellow:'#f9c80e',Green:'#2e7d32',Teal:'#1f6f8b',Blue:'#1a73e8',Purple:'#6a1b9a',Pink:'#d81b60',Grey:'#546e7a',Black:'#212121'};
 const picked={};
 function pick(id,value){
   picked[id]=value;
@@ -138,7 +188,7 @@ Abu Dhabi,12-12T17:00+04:00`.split('\n').map(line=>{
   const [name,t]=line.split(','), d=new Date('2027-'+t);
   return {f1:true,kind:'event',name:`🏁 ${name} GP`,date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,start:d.toTimeString().slice(0,5),colour:'#c62828'};
 });
-
+ 
 const SPORTS={f1:['🏁','#c62828'],bbl:['🏏','#2e7d32']};
 function sport(kind){
   return ((data.sports||{})[kind]||[]).map(x=>{
@@ -163,9 +213,9 @@ async function updateSports(){
 }
 function report(x){
   const over=x.at&&Date.now()>x.at;
-  return `${x.name.slice(2).trim()}. ${x.result||(over?'Results are not in yet':'Starts at '+x.start)}`;
+  return `${x.name.slice(2).trim()}. ${x.result||(over?'Results are not in yet':'Starts at '+clock(x.start))}`;
 }
-
+ 
 function on(d){
   const key=iso(d);
   const off=data.events.some(h=>h.kind==='holiday'&&key>=h.date&&key<=h.until);
@@ -184,16 +234,45 @@ function on(d){
     return key===e.date;
   }).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
 }
-const label=e=>e.kind==='holiday'?`🏖️ ${e.name}`:e.kind==='birthday'?`🎂 ${e.name}`:`${e.start?e.start+' ':''}${e.name}`;
-
+const clock=t=>{
+  if(data.hours!=='12'||!t) return t;
+  const [h,m]=t.split(':');
+  return `${h%12||12}:${m} ${h<12?'am':'pm'}`;
+};
+function showGame(e){
+  const body=$('gbody');body.textContent='';
+  $('gname').textContent=e.name;
+  $('gwhen').textContent=show(parse(e.date),{weekday:'long',day:'numeric',month:'long'})+(e.start?', '+clock(e.start):'');
+  const row=(a,b)=>{const p=el('p','row');p.append(el('span','',a),el('strong','',b));body.append(p)};
+  if(!e.result){
+    body.append(el('p','',e.at&&Date.now()>e.at?'Results are not in yet.':'Not started yet.'));
+  }else if(e.sport==='f1'){
+    e.result.split(/\. (?=Second|Third|Fourth|Fastest)/).forEach(part=>{
+      const i=part.indexOf(', '), head=part.slice(0,i), rest=part.slice(i+2);
+      row({First:'1st',Second:'2nd',Third:'3rd',Fourth:'4th'}[head]||head,rest);
+    });
+  }else{
+    const i=e.result.indexOf('. ');
+    e.result.slice(0,i).split(', ').forEach(team=>{
+      const m=team.match(/^(\D+?)\s+(\d.*)$/);
+      row(m?m[1]:team,m?m[2]:'');
+    });
+    body.append(el('p','',e.result.slice(i+2)));
+  }
+  $('game').style.borderTopColor=e.colour;
+  $('game').showModal();
+}
+ 
+const label=e=>e.kind==='holiday'?`🏖️ ${e.name}`:e.kind==='birthday'?`🎂 ${e.name}`:`${e.start?clock(e.start)+' ':''}${e.name}`;
+ 
 function el(tag,cls,text){const x=document.createElement(tag);x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function chip(e){
   const b=el('button','ev',label(e));
   b.style.background=e.colour; b.style.color=textOn(e.colour);
-  b.onclick=k=>{k.stopPropagation();if(e.sport)alert(report(e));else open(e)};
+  b.onclick=k=>{k.stopPropagation();if(e.sport)showGame(e);else open(e)};
   return b;
 }
-
+ 
 function render(){
   document.documentElement.style.setProperty('--accent',data.accent);
   document.documentElement.style.setProperty('--on',textOn(data.accent));
@@ -226,7 +305,7 @@ function render(){
     const lo=Math.min(7,...hours), hi=Math.max(19,...hours);
     for(let h=lo-1;h<=hi;h++){
       const all=h<lo;
-      v.append(el('div','hour',all?'All day':pad(h)+':00'));
+      v.append(el('div','hour',all?'All day':clock(pad(h)+':00')));
       days.forEach((d,i)=>{
         const c=el('div','cell');
         c.append(...lists[i].filter(e=>all?!e.start:e.start&&+e.start.slice(0,2)===h).map(chip));
@@ -236,7 +315,36 @@ function render(){
     }
   }
   upcoming();
+  mini();
 }
+function mini(){
+  const m=$('mini'), first=new Date(shown.getFullYear(),shown.getMonth(),1), start=monday(first);
+  m.textContent='';
+  m.append(el('strong','',show(first,{month:'long',year:'numeric'})),...['M','T','W','T','F','S','S'].map(x=>el('span','',x)));
+  for(let i=0;i<42;i++){
+    const d=add(start,i);
+    const b=el('button',iso(d)===iso(new Date())?'now':d.getMonth()!==first.getMonth()?'dim':'',d.getDate());
+    b.onclick=()=>go(d,'day');
+    m.append(b);
+  }
+}
+function tab(music){
+  $('music').hidden=!music;$('main').hidden=music;
+  $('tabmusic').setAttribute('aria-pressed',music);$('tabcal').setAttribute('aria-pressed',!music);
+  ['prev','now','fwd','title','read'].forEach(i=>$(i).hidden=music);
+  document.querySelectorAll('[data-v]').forEach(b=>b.hidden=music);
+  if(music&&data.spotify&&$('player').hidden) player(data.spotify);
+}
+function player(link){
+  const m=link.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/);
+  if(!m){alert('Paste a Spotify link that starts with https://open.spotify.com/');return false}
+  $('player').src=`https://open.spotify.com/embed/${m[1]}/${m[2]}`;
+  $('player').hidden=false;
+  return true;
+}
+$('tabcal').onclick=()=>tab(false);$('tabmusic').onclick=()=>tab(true);
+$('load').onclick=()=>{const link=$('link').value.trim();if(player(link)){data.spotify=link;save()}};
+ 
 function upcoming(){
   for(let i=0;i<366;i++){
     const d=add(new Date(),i), b=on(d).filter(e=>e.kind==='birthday');
@@ -256,7 +364,7 @@ function step(n){
 $('prev').onclick=()=>step(-1); $('fwd').onclick=()=>step(1);
 $('now').onclick=()=>{shown=new Date();render()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(shown,b.dataset.v));
-
+ 
 function kindChanged(){document.querySelectorAll('.t').forEach(x=>x.hidden=$('kind').value!=='event');document.querySelector('.h').hidden=$('kind').value!=='holiday'}
 $('kind').onchange=kindChanged;
 function open(e,d,time){
@@ -290,18 +398,18 @@ $('edit').onclose=()=>{
   }
   save();render();
 };
-
+ 
 $('read').onclick=()=>{
   if(!window.speechSynthesis){alert("This browser can't read aloud.");return}
-  const list=on(new Date()).map(e=>e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+e.start+', ':''}${e.name}`);
+  const list=on(new Date()).map(e=>e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+clock(e.start)+', ':''}${e.name}`);
   speechSynthesis.cancel();
   speechSynthesis.speak(new SpeechSynthesisUtterance(list.length?'Today. '+list.join('. '):'Nothing on today.'));
 };
-
-$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('f1').checked=data.f1;$('bbl').checked=data.bbl;$('settings').returnValue='';$('settings').showModal()};
+ 
+$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('f1').checked=data.f1;$('bbl').checked=data.bbl;$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
 $('settings').onclose=()=>{
   if($('settings').returnValue!=='save') return;
-  data.accent=picked.accent;data.f1=$('f1').checked;data.bbl=$('bbl').checked;['from','to'].forEach(k=>data[k]=$(k).value);
+  data.accent=picked.accent;data.f1=$('f1').checked;data.bbl=$('bbl').checked;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);
   save();render();tick();updateSports();
 };
 $('backup').onclick=()=>{
@@ -316,7 +424,7 @@ $('restore').onchange=async()=>{
     data=Object.assign(data,b);save();render();$('settings').close();
   }catch(e){alert("That isn't a calendar backup file.")}
 };
-
+ 
 async function keepAwake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();tick()}});
 document.addEventListener('click',keepAwake,{once:true});
@@ -326,9 +434,10 @@ function tick(){
   if(lastDay!==iso(n)){lastDay=iso(n);shown=n;render()}
   const night=data.from>data.to?(t>=data.from||t<data.to):(t>=data.from&&t<data.to);
   $('night').style.display=night&&Date.now()>awakeUntil?'grid':'none';
-  $('night').textContent=t;
+  $('night').textContent=clock(t);
 }
 tick();setInterval(tick,5000);keepAwake();updateSports();setInterval(updateSports,6e5);
 </script>
 </body>
 </html>
+ 
