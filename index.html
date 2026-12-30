@@ -197,6 +197,26 @@ summary{cursor:pointer;font-weight:500;padding:10px 0}
 #sportlist label.pick{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
 #sportlist input{width:20px;height:20px}
 #sportlist select{width:100%}
+/* colourful style */
+body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#000),var(--accent) 45%,#8ecae6) fixed}
+.colourful header,.colourful aside,.colourful #view,.colourful #music,.colourful #study{background:#fffffff2;border:0;border-radius:18px;box-shadow:0 8px 24px #0003}
+.colourful header{margin:10px 10px 0}
+.colourful #main{gap:10px;padding:10px}
+.colourful #music,.colourful #study{margin:10px}
+.colourful h1,.colourful #music h2{color:color-mix(in srgb,var(--accent) 75%,#000)}
+.colourful .head{background:color-mix(in srgb,var(--accent) 18%,#fff);color:#202124}
+.colourful .month .cell:nth-child(7n+1),.colourful .month .cell:nth-child(7n+4){background:#e8f0fe}
+.colourful .month .cell:nth-child(7n+2),.colourful .month .cell:nth-child(7n+5){background:#fef7e0}
+.colourful .month .cell:nth-child(7n+3),.colourful .month .cell:nth-child(7n+6){background:#e6f4ea}
+.colourful .month .cell:nth-child(7n){background:#fce8e6}
+.colourful .month .cell.other{background:#f1f3f4}
+.colourful .month .cell.today{box-shadow:inset 0 0 0 3px var(--accent)}
+.colourful .times .cell:nth-child(even){background:color-mix(in srgb,var(--accent) 6%,#fff)}
+.colourful #add{background:linear-gradient(135deg,#ea4335,#fbbc04);color:#202124}
+.colourful #add::before{color:#202124}
+.colourful #next{background:#fef7e0;border-radius:10px}
+.colourful .task{background:color-mix(in srgb,var(--accent) 8%,#fff);border:0;border-radius:12px;padding:10px;margin-top:8px}
+@media(max-width:600px){.colourful header{margin:4px 4px 0}.colourful #main{gap:4px;padding:4px}.colourful aside{box-shadow:none}.colourful #music,.colourful #study{margin:4px}}
 </style>
 </head>
 <body>
@@ -235,6 +255,7 @@ summary{cursor:pointer;font-weight:500;padding:10px 0}
   <div>Calendar colour<div class="sw" id="accent"></div></div>
   <p><button type="button" id="pickbtn">Sports and teams I follow</button></p>
   <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
+  <label>Style<select id="style"><option value="">Colourful</option><option value="1">Minimalist</option></select></label>
   <label>Night starts<input id="from" type="time"></label>
   <label>Night ends<input id="to" type="time"></label>
   <p><button type="button" id="logout" hidden>Log out</button></p>
@@ -550,6 +571,7 @@ function render(){
   }
   upcoming();
   mini();
+  document.body.classList.toggle('colourful',!data.minimal);
 }
 function mini(){
   const m=$('mini'), first=new Date(shown.getFullYear(),shown.getMonth(),1), start=monday(first);
@@ -670,10 +692,10 @@ $('read').onclick=()=>{
   speechSynthesis.speak(new SpeechSynthesisUtterance(list.length?'Today. '+list.join('. '):'Nothing on today.'));
 };
  
-$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
+$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('style').value=data.minimal?'1':'';$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
 $('settings').onclose=()=>{
   if($('settings').returnValue!=='save') return;
-  data.accent=picked.accent;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);
+  data.accent=picked.accent;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);data.minimal=!!$('style').value;
   save();render();tick();updateSports();
 };
 $('imp').onclick=()=>{$('settings').close();$('import').showModal()};
