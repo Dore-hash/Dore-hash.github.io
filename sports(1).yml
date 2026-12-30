@@ -41,6 +41,137 @@ jobs:
                                   if lap.get('rank') == '1':
                                       text += f". Fastest lap, {lap['Time']['time']} by {who(p)}"
                               item['report'] = text
+                      if age.total_seconds() > 3600 and age.days < 3:
+                          res = get(f"{J}{year}/{r['round']}/results.json")['MRData']['RaceTable']['Races']
+                          teams = {}
+                          for p in (res[0]['Results'] if res else []):
+                              teams.setdefault(p['Constructor']['name'], []).append(f"{p['Driver']['familyName']} P{p['position']}")
+                          item['teams'] = {k: ', '.join(v) for k, v in teams.items()}
+                      elif 'teams' in old.get(key, {}):
+                          item['teams'] = old[key]['teams']
+                      out.append(item)
+              if out: data['f1'] = out
+          except Exception as e: print('::warning::F1 failed:', e)
+          games = {x['id']: x for x in data.get('bbl', [])}
+          for n in range(-5, 60):
+              day = (now + dt.timedelta(days=n)).strftime('%Y%m%d')
+              try:
+                  events = get(f'https://site.api.espn.com/apis/site/v2/sports/cricket/8044/scoreboard?dates={day}').get('events', [])
+                  for ev in events:
+                      teams = ev['competitions'][0]['competitors']
+                      status = ev['competitions'][0].get('status') or ev.get('status', {})
+                      report = ''
+                      if status.get('type', {}).get('state') == 'post':
+                          scores = ', '.join(f"{t['team']['displayName']} {t.get('score', '')}" for t in teams)
+                          report = scores + '. ' + status.get('summary', status['type'].get('detail', ''))
+                      games[ev['id']] = {'id': ev['id'], 'name': ' v '.join(t['team']['displayName'] for t in teams), 'at': ev['date'], 'report': report}
+              except Exception as e: print('::warning::BBL failed', day, e)
+          data['bbl'] = list(games.values())
+          span = f"{now - dt.timedelta(days=7):%Y%m%d}-{now + dt.timedelta(days=60):%Y%m%d}"
+          for name, path in [('afl', 'australian-football/afl'), ('nrl', 'rugby-league/3'), ('aleague', 'soccer/aus.1'), ('nbl', 'basketball/nbl'), ('nba', 'basketball/nba'), ('epl', 'soccer/eng.1'), ('nfl', 'football/nfl')]:
+              found = {x['id']: x for x in data.get(name, [])}
+              try:
+                  for ev in get(f'https://site.api.espn.com/apis/site/v2/sports/{path}/scoreboard?limit=1000&dates={span}').get('events', []):
+                      teams = ev['competitions'][0]['competitors']
+                      status = ev.get('status', {}).get('type', {})
+                      report = ''
+                      if status.get('state') == 'post':
+                          report = ', '.join(f"{t['team']['displayName']} {t.get('score', '')}" for t in teams) + '. ' + status.get('description', 'Final')
+                      found[ev['id']] = {'id': ev['id'], 'name': ' v '.join(t['team']['displayName'] for t in teams), 'at': ev['date'], 'report': report}
+              except Exception as e: print('::warning::', name, 'failed', e)
+              data[name] = list(found.values())
+              print(name, len(data[name]))
+          # international cricket: find series involving Australia, then follow each one
+          C = 'https://site.api.espn.com/apis/site/v2/sports/cricket/'
+          series = set(data.get('series', []))
+          try:
+              panel = get('https://site.web.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket')
+              for sport in panel.get('sports', []):
+                  for league in sport.get('leagues', []):
+                      if any('Australia' in str(e.get('competitors', '')) for e in league.get('events', [])):
+                          series.add(str(league['id']))
+          except Exception as e: print('::warning::cricket list failed', e)
+          matches = {x['id']: x for x in data.get('cricket', [])}
+          for sid in series - {'8044'}:
+              try:
+                  cal = get(f'{C}{sid}/scoreboard')['leagues'][0].get('calendar', [])
+                  days = {str(d)[:10].replace('-', '') for d in cal}
+                  days.add(now.strftime('%Y%m%d'))
+                  low, high = f"{now - dt.timedelta(days=5):%Y%m%d}", f"{now + dt.timedelta(days=60):%Y%m%d}"
+                  for day in sorted(d for d in days if low <= d <= high):
+                      for ev in get(f'{C}{sid}/scoreboard?dates={day}').get('events', []):
+                          comp = ev['competitions'][0]
+                          teams = comp['competitors']
+                          names = [t['team']['displayName'] for t in teams]
+                          if not any(n.startswith('Australia') for n in names): continue
+                          status = comp.get('status') or ev.get('status', {})
+                          report = ''
+                          if status.get('type', {}).get('state') == 'post':
+                              report = ', '.join(f"{n} {t.get('score', '')}" for n, t in zip(names, teams)) + '. ' + status.get('summary', 'Finished')
+                          matches[ev['id']] = {'id': ev['id'], 'name': ' v '.join(names), 'at': ev['date'], 'report': report}
+              except Exception as e: print('::warning::series failed', sid, e)
+          data['series'] = sorted(series)
+          data['cricket'] = list(matches.values())
+          print('cricket', len(data['cricket']))
+          print('F1:', len(data.get('f1', [])), 'BBL:', len(data['bbl']))
+          json.dump(data, open('sports.json', 'w'))
+          PY
+          python3 /tmp/s.py
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name sports-bot
+          git config user.email actions@users.noreply.github.com
+          git add sports.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update sports"
+            git pull --rebase
+            git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || echo "::warning::Site republish failed"
+          fi
+ name: Update sports
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cat > /tmp/s.py <<'PY'
+          import json, datetime as dt, urllib.request
+          def get(url):
+              req = urllib.request.Request(url, headers={'User-Agent': 'family-calendar'})
+              return json.load(urllib.request.urlopen(req, timeout=30))
+          try: data = json.load(open('sports.json'))
+          except Exception: data = {}
+          now = dt.datetime.now(dt.timezone.utc)
+          J = 'https://api.jolpi.ca/ergast/f1/'
+          try:
+              old = {x['id']: x for x in data.get('f1', [])}
+              out = []
+              for year in (now.year, now.year + 1):
+                  for r in get(f'{J}{year}.json')['MRData']['RaceTable']['Races']:
+                      key = f"{year}-{r['round']}"
+                      at = r['date'] + 'T' + r.get('time', '12:00:00Z')
+                      item = {'id': key, 'name': r['raceName'], 'at': at, 'report': old.get(key, {}).get('report', '')}
+                      age = now - dt.datetime.fromisoformat(at.replace('Z', '+00:00'))
+                      if age.total_seconds() > 3600 and (not item['report'] or age.days < 3):
+                          res = get(f"{J}{year}/{r['round']}/results.json")['MRData']['RaceTable']['Races']
+                          if res:
+                              rows = res[0]['Results']
+                              who = lambda p: p['Driver']['givenName'] + ' ' + p['Driver']['familyName']
+                              text = '. '.join(f'{n}, {who(p)}' for n, p in zip(['First', 'Second', 'Third', 'Fourth'], rows))
+                              for p in rows:
+                                  lap = p.get('FastestLap', {})
+                                  if lap.get('rank') == '1':
+                                      text += f". Fastest lap, {lap['Time']['time']} by {who(p)}"
+                              item['report'] = text
                       out.append(item)
               if out: data['f1'] = out
           except Exception as e: print('::warning::F1 failed:', e)
