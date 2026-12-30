@@ -110,6 +110,22 @@ button{border-color:transparent;background:transparent;border-radius:8px;height:
 .seg button[aria-pressed=true],nav button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 3px #0003}
 .icon{width:40px;padding:0;justify-content:center;gap:0;font-size:0;border-radius:50%}
 .icon svg{width:20px;height:20px}
+#prev,#fwd{border-radius:50%}
+button[value=save],#doimport{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button[value=delete]{color:#c5221f}
+.sw button{border-radius:50%}
+.sw button,.sw button[aria-pressed=true]{border:0}
+#study{box-sizing:border-box}
+#study{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,system-ui,sans-serif}
+#study{margin:auto;padding:20px}
+#study h1{font-size:2rem;font-weight:800;margin:0}
+#study h2{font-size:1.1rem;margin:0 0 10px}
+#study p{margin:4px 0;color:var(--soft)}
+#study .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:18px 0}
+#study section{background:var(--card);border-radius:14px;padding:16px;min-width:0}
+#study input,#study select,#study button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+#study button{cursor:pointer}
+#study button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
 #study button:disabled,#study select:disabled,#study input:disabled{opacity:.5;cursor:default}
 #study :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #study .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -177,6 +193,10 @@ button{border-color:transparent;background:transparent;border-radius:8px;height:
 #lockform p{margin:4px 0}
 #lockform #forgot{background:none;color:#70757a;height:32px;margin:0}
 #pwmsg{color:#b3261e;font-size:14px}
+summary{cursor:pointer;font-weight:500;padding:10px 0}
+#sportlist label.pick{display:flex;gap:8px;align-items:center;margin:8px 0 4px}
+#sportlist input{width:20px;height:20px}
+#sportlist select{width:100%}
 </style>
 </head>
 <body>
@@ -213,8 +233,7 @@ button{border-color:transparent;background:transparent;border-radius:8px;height:
  
 <dialog id="settings"><form method="dialog">
   <div>Calendar colour<div class="sw" id="accent"></div></div>
-  <label><input id="f1" type="checkbox" style="width:auto"> Show F1 races</label>
-  <label><input id="bbl" type="checkbox" style="width:auto"> Show Big Bash games</label>
+  <p><button type="button" id="pickbtn">Sports and teams I follow</button></p>
   <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
   <label>Night starts<input id="from" type="time"></label>
   <label>Night ends<input id="to" type="time"></label>
@@ -279,6 +298,11 @@ button{border-color:transparent;background:transparent;border-radius:8px;height:
   <button id="login">Log in</button> <button type="button" id="signup">Create account</button>
   <p><button type="button" id="forgot">Forgot password?</button></p><p id="pwmsg" role="alert"></p>
 </form></div>
+<dialog id="sports"><form method="dialog">
+  <h2>Which sports do you follow?</h2>
+  <details open><summary>Choose sports and teams</summary><div id="sportlist"></div></details>
+  <button value="save">Save</button> <button value="">Cancel</button>
+</form></dialog>
 <div id="night"></div>
  
 <script>
@@ -338,31 +362,76 @@ Abu Dhabi,12-12T17:00+04:00`.split('\n').map(line=>{
   return {f1:true,kind:'event',name:`🏁 ${name} GP`,date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,start:d.toTimeString().slice(0,5),colour:'#c62828'};
 });
  
-const SPORTS={f1:['🏁','#c62828'],bbl:['🏏','#2e7d32']};
+const SPORTS={f1:['🏁','#c62828'],bbl:['🏏','#2e7d32'],afl:['🏉','#6a1b9a'],nrl:['🏉','#ef6c00'],aleague:['⚽','#00838f'],cricket:['🏏','#00695c'],nbl:['🏀','#d84315'],nba:['🏀','#1565c0'],epl:['⚽','#4527a0'],nfl:['🏈','#5d4037']};
+const TEAMS={
+  cricket:['International cricket (Australia)',''],
+  nbl:['NBL basketball','36ers,Bullets,Taipans,Illawarra Hawks,Melbourne United,Breakers,Wildcats,South East Melbourne,Sydney Kings,JackJumpers'],
+  nba:['NBA','Hawks,Celtics,Nets,Hornets,Bulls,Cavaliers,Mavericks,Nuggets,Pistons,Warriors,Rockets,Pacers,Clippers,Lakers,Grizzlies,Heat,Bucks,Timberwolves,Pelicans,Knicks,Thunder,Magic,76ers,Suns,Trail Blazers,Kings,Spurs,Raptors,Jazz,Wizards'],
+  epl:['English Premier League','Arsenal,Aston Villa,Bournemouth,Brentford,Brighton,Chelsea,Coventry,Crystal Palace,Everton,Fulham,Hull City,Ipswich,Leeds,Liverpool,Manchester City,Manchester United,Newcastle,Nottingham Forest,Sunderland,Tottenham'],
+  nfl:['NFL','Cardinals,Falcons,Ravens,Bills,Panthers,Bears,Bengals,Browns,Cowboys,Broncos,Lions,Packers,Texans,Colts,Jaguars,Chiefs,Raiders,Chargers,Rams,Dolphins,Vikings,Patriots,Saints,Giants,Jets,Eagles,Steelers,49ers,Seahawks,Buccaneers,Titans,Commanders'],
+  f1:['Formula 1','McLaren,Ferrari,Red Bull,Mercedes,Aston Martin,Alpine,Haas,RB F1|Racing Bulls,Williams,Audi,Cadillac'],
+  bbl:['Big Bash cricket','Adelaide Strikers,Brisbane Heat,Hobart Hurricanes,Melbourne Renegades,Melbourne Stars,Perth Scorchers,Sydney Sixers,Sydney Thunder'],
+  afl:['AFL','Crows|Adelaide,Lions|Brisbane,Blues|Carlton,Magpies|Collingwood,Bombers|Essendon,Dockers|Fremantle,Cats|Geelong,Suns|Gold Coast,Giants|GWS,Hawks|Hawthorn,Demons|Melbourne,Kangaroos|North Melbourne,Power|Port Adelaide,Tigers|Richmond,Saints|St Kilda,Swans|Sydney,Eagles|West Coast,Bulldogs|Western Bulldogs'],
+  nrl:['NRL','Broncos|Brisbane,Raiders|Canberra,Bulldogs|Canterbury,Sharks|Cronulla,Dolphins|Dolphins,Titans|Gold Coast,Sea Eagles|Manly,Storm|Melbourne,Knights|Newcastle,Warriors|New Zealand,Cowboys|North Queensland,Eels|Parramatta,Panthers|Penrith,Bears|Perth,Rabbitohs|South Sydney,Dragons|St George Illawarra,Roosters|Sydney,Tigers|Wests'],
+  aleague:['A-League soccer','Adelaide United,Auckland FC,Brisbane Roar,Central Coast,Macarthur,Melbourne City,Melbourne Victory,Newcastle Jets,Perth Glory,Sydney FC,Wellington Phoenix,Western Sydney']
+};
+function teamList(k){
+  return TEAMS[k][1].split(',').filter(Boolean).map(x=>{
+    const [key,label]=x.split('|');
+    if(!label) return [key,key];
+    return [key,k==='f1'?label:k==='nrl'&&label===key?key:label+' '+key];
+  });
+}
+var sportsData={};
 function sport(kind){
-  return ((data.sports||{})[kind]||[]).map(x=>{
+  return (sportsData[kind]||[]).map(x=>{
     const d=new Date(x.at);
-    return {sport:kind,kind:'event',name:`${SPORTS[kind][0]} ${x.name}`,at:d.getTime(),date:iso(d),start:d.toTimeString().slice(0,5),colour:SPORTS[kind][1],result:x.report};
+    return {sport:kind,kind:'event',name:`${SPORTS[kind][0]} ${x.name}`,at:d.getTime(),date:iso(d),start:d.toTimeString().slice(0,5),colour:SPORTS[kind][1],result:x.report,teams:x.teams};
   });
 }
 function games(){
-  let f=[];
-  if(data.f1){
-    const live=sport('f1'), years=new Set(live.map(x=>x.date.slice(0,4)));
-    f=live.concat(F1.filter(x=>!years.has(x.date.slice(0,4))).map(x=>({...x,sport:'f1'})));
+  const follow=data.follow||{}, out=[];
+  for(const k of Object.keys(follow)){
+    if(!SPORTS[k]) continue;
+    let list=sport(k);
+    if(k==='f1'){
+      const years=new Set(list.map(x=>x.date.slice(0,4)));
+      list=list.concat(F1.filter(x=>!years.has(x.date.slice(0,4))).map(x=>({...x,sport:'f1'})));
+    }else if(follow[k]) list=list.filter(x=>x.name.includes(follow[k]));
+    out.push(...list);
   }
-  return data.bbl?f.concat(sport('bbl')):f;
+  return out;
 }
+function sportsForm(){
+  const follow=data.follow||{}, box=$('sportlist');
+  box.textContent='';
+  for(const k in TEAMS){
+    const tick=el('input','');tick.type='checkbox';tick.checked=k in follow;tick.dataset.sport=k;
+    const team=el('select','');team.id='team-'+k;team.setAttribute('aria-label','Your '+TEAMS[k][0]+' team');
+    for(const [value,text] of [['',k==='f1'?'No favourite team':'All teams'],...teamList(k)]){
+      const o=el('option','',text);o.value=value;team.append(o);
+    }
+    team.value=follow[k]||'';team.hidden=!tick.checked||!TEAMS[k][1];
+    tick.onchange=()=>team.hidden=!tick.checked||!TEAMS[k][1];
+    const label=el('label','pick');label.append(tick,el('span','',' '+TEAMS[k][0]));
+    box.append(label,team);
+  }
+  $('sports').showModal();
+}
+function askSports(){
+  if(!data.follow&&$('lock').hidden&&!document.querySelector('dialog[open]')) sportsForm();
+}
+setInterval(askSports,2000);
 async function updateSports(){
   try{
     const r=await fetch('sports.json?'+Date.now());
     if(!r.ok) return;
-    data.sports=await r.json();save();render();
+    sportsData=await r.json();delete data.sports;render();
   }catch(e){console.warn('Sports file not loaded',e)}
 }
 function report(x){
   const over=x.at&&Date.now()>x.at;
-  return `${x.name.slice(2).trim()}. ${x.result||(over?'Results are not in yet':'Starts at '+clock(x.start))}`;
+  return `${x.name.replace(/^\S+ /,'')}. ${x.result||(over?'Results are not in yet':'Starts at '+clock(x.start))}`;
 }
  
 var studyData;
@@ -418,6 +487,11 @@ function showGame(e){
       row(m?m[1]:team,m?m[2]:'');
     });
     body.append(el('p','',e.result.slice(i+2)));
+  }
+  const mine=(data.follow||{})[e.sport];
+  if(e.sport==='f1'&&mine){
+    const found=Object.entries(e.teams||{}).find(([name])=>name.includes(mine));
+    if(found) row('Your team',found[1]);
   }
   $('game').style.borderTopColor=e.colour;
   $('game').showModal();
@@ -596,10 +670,10 @@ $('read').onclick=()=>{
   speechSynthesis.speak(new SpeechSynthesisUtterance(list.length?'Today. '+list.join('. '):'Nothing on today.'));
 };
  
-$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('f1').checked=data.f1;$('bbl').checked=data.bbl;$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
+$('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
 $('settings').onclose=()=>{
   if($('settings').returnValue!=='save') return;
-  data.accent=picked.accent;data.f1=$('f1').checked;data.bbl=$('bbl').checked;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);
+  data.accent=picked.accent;data.hours=$('hours').value;['from','to'].forEach(k=>data[k]=$(k).value);
   save();render();tick();updateSports();
 };
 $('imp').onclick=()=>{$('settings').close();$('import').showModal()};
@@ -622,6 +696,14 @@ $('doimport').onclick=()=>{
   if(!out.length){alert('Paste your timetable lines first.');return}
   data.events=data.events.filter(e=>!e.imported).concat(out);
   save();render();$('import').close();alert(out.length+' classes added.');
+};
+$('pickbtn').onclick=()=>{$('settings').close();$('sports').returnValue='';sportsForm()};
+$('sports').onclose=()=>{
+  if($('sports').returnValue==='save'){
+    data.follow={};
+    document.querySelectorAll('#sportlist input:checked').forEach(t=>data.follow[t.dataset.sport]=$('team-'+t.dataset.sport).value);
+  }else data.follow=data.follow||{};
+  $('sports').returnValue='';save();render();
 };
 $('backup').onclick=()=>{
   const a=document.createElement('a');
