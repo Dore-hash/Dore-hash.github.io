@@ -77,8 +77,9 @@ aside{width:250px;padding:14px 10px;display:flex;flex-direction:column;gap:18px;
 .head{background:#fff;box-shadow:none;text-transform:uppercase;font-size:12px;color:#70757a}
 .hour{color:#70757a;font-size:11px;text-align:right}
 #music{flex:1;padding:20px;max-width:800px;width:100%;margin:auto;overflow:auto}
-#music input{width:100%;margin-bottom:10px}
-#music iframe{width:100%;height:420px;border:0;border-radius:12px;margin-top:14px}
+.task{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.task span{flex:1}.task.done span{text-decoration:line-through;color:#9aa0a6}
+.task input{width:22px;height:22px}
 [hidden]{display:none!important}
 @media(max-width:800px){aside{width:auto;padding:8px}#mini,#next{display:none}#main{flex-direction:column}}
 /* buttons */
@@ -99,6 +100,21 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ev{height:auto;font-size:13px;padding:3px 6px;border:0;border-radius:4px}
 .ev:hover{filter:brightness(1.08)}
 textarea{width:100%;height:160px;font:13px monospace}
+/* cleaner buttons */
+header{gap:12px;padding:10px 16px}
+button{border-color:transparent;background:transparent;border-radius:8px;height:38px;padding:0 14px}
+#now,dialog button,#load,#music button{border-color:var(--line)}
+.seg{border:0;background:#f1f3f4;border-radius:10px;padding:3px;gap:2px}
+.seg button{height:32px;border-radius:8px}
+.seg button+button{border-left:0}
+.seg button[aria-pressed=true],nav button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 3px #0003}
+.icon{width:40px;padding:0;justify-content:center;gap:0;font-size:0;border-radius:50%}
+.icon svg{width:20px;height:20px}
+#prev,#fwd{border-radius:50%}
+button[value=save],#doimport{background:var(--accent);border-color:var(--accent);color:var(--on)}
+button[value=delete]{color:#c5221f}
+.sw button{border-radius:50%}
+.sw button,.sw button[aria-pressed=true]{border:0}
 </style>
 </head>
 <body>
@@ -106,19 +122,18 @@ textarea{width:100%;height:160px;font:13px monospace}
   <button id="prev" aria-label="Previous">‹</button><button id="now">Today</button><button id="fwd" aria-label="Next">›</button>
   <h1 id="title"></h1>
   <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
-  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Music</button></nav><button id="read" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">To-do</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
 <div id="main">
   <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
   <div id="view"></div>
 </div>
 <section id="music" hidden>
-  <h2>Music</h2>
-  <label for="link">Paste a Spotify playlist, album or song link</label>
-  <input id="link" type="url" placeholder="https://open.spotify.com/playlist/...">
-  <button id="load">Load</button>
-  <a href="https://open.spotify.com" target="_blank" rel="noopener">Open Spotify</a>
-  <iframe id="player" title="Spotify player" allow="autoplay; encrypted-media; fullscreen" hidden></iframe>
+  <h2>To-do</h2>
+  <label>Task<input id="task" placeholder="Maths assignment"></label>
+  <label>Due date (optional)<input id="due" type="date"></label>
+  <button id="load">Add task</button>
+  <div id="tasks"></div>
 </section>
  
 <dialog id="edit"><form method="dialog">
@@ -357,17 +372,31 @@ function tab(music){
   $('music').hidden=!music;$('main').hidden=music;
   $('tabmusic').setAttribute('aria-pressed',music);$('tabcal').setAttribute('aria-pressed',!music);
   ['prev','now','fwd','title','read','views'].forEach(i=>$(i).hidden=music);
-  if(music&&data.spotify&&$('player').hidden) player(data.spotify);
+  if(music) todos();
 }
-function player(link){
-  const m=link.match(/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|track|artist|show|episode)\/([A-Za-z0-9]+)/);
-  if(!m){alert('Paste a Spotify link that starts with https://open.spotify.com/');return false}
-  $('player').src=`https://open.spotify.com/embed/${m[1]}/${m[2]}`;
-  $('player').hidden=false;
-  return true;
+function todos(){
+  const box=$('tasks'), today=iso(new Date());
+  box.textContent='';
+  data.tasks=data.tasks||[];
+  if(!data.tasks.length) box.append(el('p','','Nothing to do.'));
+  [...data.tasks].sort((a,b)=>a.done-b.done||(a.due||'9999').localeCompare(b.due||'9999')).forEach(t=>{
+    const row=el('div','task'+(t.done?' done':''));
+    const tick=el('input','');tick.type='checkbox';tick.checked=t.done;tick.setAttribute('aria-label','Done: '+t.name);
+    tick.onchange=()=>{t.done=tick.checked;save();todos()};
+    const when=t.due?(t.due<today&&!t.done?'Overdue, ':'Due ')+show(parse(t.due),{weekday:'short',day:'numeric',month:'short'}):'';
+    const del=el('button','','Delete');
+    del.onclick=()=>{if(confirm('Delete this task?')){data.tasks=data.tasks.filter(x=>x!==t);save();todos()}};
+    row.append(tick,el('span','',t.name),el('small','',when),del);
+    box.append(row);
+  });
 }
 $('tabcal').onclick=()=>tab(false);$('tabmusic').onclick=()=>tab(true);
-$('load').onclick=()=>{const link=$('link').value.trim();if(player(link)){data.spotify=link;save()}};
+$('load').onclick=()=>{
+  const name=$('task').value.trim();
+  if(!name) return;
+  data.tasks=(data.tasks||[]).concat({name,due:$('due').value,done:false});
+  $('task').value=$('due').value='';save();todos();
+};
  
 function upcoming(){
   for(let i=0;i<366;i++){
@@ -426,6 +455,8 @@ $('edit').onclose=()=>{
 $('read').onclick=()=>{
   if(!window.speechSynthesis){alert("This browser can't read aloud.");return}
   const list=on(new Date()).map(e=>e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+clock(e.start)+', ':''}${e.name}`);
+  const due=(data.tasks||[]).filter(t=>!t.done&&t.due&&t.due<=iso(new Date())).map(t=>t.name);
+  if(due.length) list.push('Tasks due: '+due.join(', '));
   speechSynthesis.cancel();
   speechSynthesis.speak(new SpeechSynthesisUtterance(list.length?'Today. '+list.join('. '):'Nothing on today.'));
 };
