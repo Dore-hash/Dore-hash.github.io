@@ -110,22 +110,6 @@ button{border-color:transparent;background:transparent;border-radius:8px;height:
 .seg button[aria-pressed=true],nav button[aria-pressed=true]{background:#fff;color:var(--accent);box-shadow:0 1px 3px #0003}
 .icon{width:40px;padding:0;justify-content:center;gap:0;font-size:0;border-radius:50%}
 .icon svg{width:20px;height:20px}
-#prev,#fwd{border-radius:50%}
-button[value=save],#doimport{background:var(--accent);border-color:var(--accent);color:var(--on)}
-button[value=delete]{color:#c5221f}
-.sw button{border-radius:50%}
-.sw button,.sw button[aria-pressed=true]{border:0}
-#study{box-sizing:border-box}
-#study{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,system-ui,sans-serif}
-#study{margin:auto;padding:20px}
-#study h1{font-size:2rem;font-weight:800;margin:0}
-#study h2{font-size:1.1rem;margin:0 0 10px}
-#study p{margin:4px 0;color:var(--soft)}
-#study .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:18px 0}
-#study section{background:var(--card);border-radius:14px;padding:16px;min-width:0}
-#study input,#study select,#study button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
-#study button{cursor:pointer}
-#study button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
 #study button:disabled,#study select:disabled,#study input:disabled{opacity:.5;cursor:default}
 #study :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 #study .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
@@ -179,6 +163,20 @@ button[value=delete]{color:#c5221f}
   .task{gap:8px}
   dialog{max-height:85dvh}
 }
+#lock{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#000),var(--accent) 45%,#8ecae6);overflow:auto;padding:16px;align-content:safe center}
+#lock[hidden]{display:none}
+#lockform{width:min(100%,380px);margin:auto;background:#fff;border-radius:24px;padding:22px 26px;box-shadow:0 20px 60px #0005}
+#lockform svg{width:100%;max-height:150px}
+#lockform h2{margin:8px 0 4px;font-size:23px}
+#lockform .sub{margin:0 0 14px;color:#70757a;font-size:14px}
+#lockform label{text-align:left;font-size:13px;font-weight:500}
+#lockform input{margin-top:4px;padding:12px;border-radius:12px}
+#lockform button{width:100%;height:46px;margin-top:8px;border-radius:23px}
+#login{font-size:15px}
+#lockform #signup{background:#fff;color:var(--accent);border:2px solid var(--accent)}
+#lockform p{margin:4px 0}
+#lockform #forgot{background:none;color:#70757a;height:32px;margin:0}
+#pwmsg{color:#b3261e;font-size:14px}
 </style>
 </head>
 <body>
@@ -264,7 +262,18 @@ button[value=delete]{color:#c5221f}
 <dialog id="remind"><form method="dialog"><h2>Time to work on your assignments</h2><div id="rlist"></div>
   <button value="view">View assignments</button> <button>Remind me later</button></form></dialog>
 <div id="lock" hidden><form id="lockform">
-  <h2>My calendar</h2>
+  <svg viewBox="0 0 320 150" aria-hidden="true">
+    <circle cx="270" cy="32" r="18" fill="#fbbc04"/>
+    <path d="M0 150Q80 95 170 130T320 110V150Z" fill="#c8e6c9"/>
+    <rect x="86" y="24" width="148" height="112" rx="14" fill="#fff" stroke="#dadce0" stroke-width="2"/>
+    <path d="M86 56V38a14 14 0 0 1 14-14h120a14 14 0 0 1 14 14v18Z" fill="var(--accent)"/>
+    <path d="M118 14v22M202 14v22" stroke="#3c4043" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#e8eaed"><rect x="100" y="68" width="24" height="18" rx="4"/><rect x="132" y="68" width="24" height="18" rx="4"/><rect x="196" y="68" width="24" height="18" rx="4"/><rect x="100" y="96" width="24" height="18" rx="4"/><rect x="164" y="96" width="24" height="18" rx="4"/></g>
+    <rect x="164" y="68" width="24" height="18" rx="4" fill="#ea4335"/><rect x="132" y="96" width="24" height="18" rx="4" fill="#34a853"/>
+    <circle cx="224" cy="118" r="22" fill="#34a853"/><path d="m213 118 8 8 15-16" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <h2>Welcome to your calendar</h2>
+  <p class="sub">Birthdays, assignments, study time and sport, all in one place.</p>
   <label>Email<input id="email" type="email" autocomplete="email" required></label>
   <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="6"></label>
   <button id="login">Log in</button> <button type="button" id="signup">Create account</button>
