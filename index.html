@@ -211,18 +211,16 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 .colourful .month .cell.other:nth-child(even){background:#e2e5e9}
 .colourful .month .cell.today{box-shadow:inset 0 0 0 3px var(--accent)}
 .colourful .times .cell:nth-child(even){background:color-mix(in srgb,var(--accent) 6%,#fff)}
-.colourful #add{background:linear-gradient(135deg,#ea4335,#fbbc04);color:#202124}
-.colourful #add::before{color:#202124}
+.colourful #add{background:var(--accent);color:var(--on)}
+.colourful #add::before{color:var(--on)}
 .colourful #next{background:#fef7e0;border-radius:10px}
 .colourful .task{background:color-mix(in srgb,var(--accent) 8%,#fff);border:0;border-radius:12px;padding:10px;margin-top:8px}
 @media(max-width:600px){.colourful header{margin:4px 4px 0}.colourful #main{gap:4px;padding:4px}.colourful aside{box-shadow:none}.colourful #music,.colourful #study{margin:4px}}
-#wheel{flex:none;position:relative;height:74px;perspective:700px;overflow:hidden;touch-action:pan-y}
-#wheel button{position:absolute;left:50%;top:8px;width:86px;height:58px;padding:0;border-radius:14px;background:#fff;color:#202124;border:1px solid var(--line);font-size:17px;line-height:1.2}
+#wheel{flex:none;position:relative;height:46px;perspective:400px;overflow:hidden;touch-action:pan-y}
+#wheel button{position:absolute;left:50%;top:4px;width:46px;height:38px;padding:0;border-radius:9px;background:#fff;color:#202124;border:1px solid var(--line);font-size:13px;line-height:1.1}
 #wheel button.here{background:var(--accent);color:var(--on)}
-#wheel small{display:block;font-size:11px}
+#wheel small{display:block;font-size:9px}
 .month{touch-action:pan-y}
-.colourful #wheel button{box-shadow:0 4px 12px #0004}
-@media(max-width:600px){#wheel{height:66px}#wheel button{width:62px;height:50px;top:6px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -232,9 +230,8 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
   <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
   <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Assignments</button><button id="tabstudy" aria-pressed="false">Study timetable</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
-<div id="wheel" aria-label="Month wheel"></div>
 <div id="main">
-  <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
+  <aside><button id="add">Create</button><div id="wheel" aria-label="Month wheel"></div><div id="mini"></div><div id="next"></div></aside>
   <div id="view"></div>
 </div>
 <section id="music" hidden>
@@ -663,7 +660,7 @@ function wheel(){
     const d=new Date(shown.getFullYear(),shown.getMonth()+i,1);
     const b=el('button',i?'':'here',show(d,{month:'short'}));
     b.append(el('small','',d.getFullYear()));
-    b.style.transform=`translateX(-50%) translateX(${Math.sin(i*.3)*42}vw) rotateY(${i*17}deg) scale(${1-Math.abs(i)*.08})`;
+    b.style.transform=`translateX(-50%) translateX(${Math.sin(i*.42)*96}px) rotateY(${i*20}deg) scale(${1-Math.abs(i)*.08})`;
     b.style.opacity=1-Math.abs(i)*.18;b.style.zIndex=9-Math.abs(i);
     b.onclick=()=>turn(i);
     box.append(b);
