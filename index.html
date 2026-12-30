@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>My calendar</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADhUlEQVR4nO3cv2oUYRTGYRWxtxAhFoJin0Yrb8FGBC/EXIY3IoiNraVVbNKLhYWgt2BlsRCC5k1m/5xvzozP0yVmdj5OfvtNkt3x5tGbnzfgMrfmXgB9iYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgfR7bkXsKM7H55f/PD3y89zrSTpv8JrLXLn+Gvul35mXv1XOMXy4khT7jP9/iucaGFxXD3fDtPvv8LpFhYHI4mDSBxE4iASB5E4iMRBJA4icRCJg2jOV2XPzl5se8izgsc8rIoVHh9/3G0xe5ohjtm/f4tzPrHBlQyNQxZ72gxwWCLjfuZQxqEMm+SInUMWBzdmCynfOZRRp3q2fpUlqo3DtlGtdMKFcShjjLo5u6wQVcVh2xipaNp2DqKFxXH66O7O/zpG/xVOVxJH6TUlzbfP3GdZYcXMF7ZzbPw75T5lbPRf4RRLvZG6/6z7r/Bai9w5GEMcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA6ikvtW7n06rXhYrnHy67CPZ+cgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEHX8rya/fvs+/YufPH7oLEV6xbHVKC8estVY13SWUi4rRI3i2OGptsOxazpLtUZx0I04iMRBJA4icRCJg0gcROIgEgeROIjEQSQOokZx7PNS9fRj13SWao3ioJteb/bZPGmq3z21prOU6hXHxpgZreksRVxWiMRBJA4icRCJg0gcROIgEgeROIjEQdTxz+druv/96btX07/4y+v3u52lSK841nT/+1ZZXDykTyIuK0SN4ljT/e87bBsHOfawGsVBN+IgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIGsWxpvvf93nZ3Uv2LECvN/us6f73zQbgnWAHtqb737t9v7dScll5cPKr4mG5QsXM/cxBJA6iqjhcWUYqmradg6gwDpvHGHVzrt059FGtdMIuK0Tlcdg86lTP9ubRm5+lJzj34+39MSf6H4x5yo27rNhCDmXYJMftHOdsITsb/ASbIY5zKplork13zjhozq+yROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIg+gOwh+Jz0zMCOQAAAABJRU5ErkJggg==">
+<link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADhUlEQVR4nO3cv2oUYRTGYRWxtxAhFoJin0Yrb8FGBC/EXIY3IoiNraVVbNKLhYWgt2BlsRCC5k1m/5xvzozP0yVmdj5OfvtNkt3x5tGbnzfgMrfmXgB9iYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIgEgfR7bkXsKM7H55f/PD3y89zrSTpv8JrLXLn+Gvul35mXv1XOMXy4khT7jP9/iucaGFxXD3fDtPvv8LpFhYHI4mDSBxE4iASB5E4iMRBJA4icRCJg2jOV2XPzl5se8izgsc8rIoVHh9/3G0xe5ohjtm/f4tzPrHBlQyNQxZ72gxwWCLjfuZQxqEMm+SInUMWBzdmCynfOZRRp3q2fpUlqo3DtlGtdMKFcShjjLo5u6wQVcVh2xipaNp2DqKFxXH66O7O/zpG/xVOVxJH6TUlzbfP3GdZYcXMF7ZzbPw75T5lbPRf4RRLvZG6/6z7r/Bai9w5GEMcROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA6ikvtW7n06rXhYrnHy67CPZ+cgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEHX8rya/fvs+/YufPH7oLEV6xbHVKC8estVY13SWUi4rRI3i2OGptsOxazpLtUZx0I04iMRBJA4icRCJg0gcROIgEgeROIjEQSQOokZx7PNS9fRj13SWao3ioJteb/bZPGmq3z21prOU6hXHxpgZreksRVxWiMRBJA4icRCJg0gcROIgEgeROIjEQdTxz+druv/96btX07/4y+v3u52lSK841nT/+1ZZXDykTyIuK0SN4ljT/e87bBsHOfawGsVBN+IgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIGsWxpvvf93nZ3Uv2LECvN/us6f73zQbgnWAHtqb737t9v7dScll5cPKr4mG5QsXM/cxBJA6iqjhcWUYqmradg6gwDpvHGHVzrt059FGtdMIuK0Tlcdg86lTP9ubRm5+lJzj34+39MSf6H4x5yo27rNhCDmXYJMftHOdsITsb/ASbIY5zKplork13zjhozq+yROIgEgeROIjEQSQOInEQiYNIHETiIBIHkTiIxEEkDiJxEImDSBxE4iASB5E4iMRBJA4icRCJg0gcROIg+gOwh+Jz0zMCOQAAAABJRU5ErkJggg==">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap">
 <style>
 :root{--accent:#1f6f8b;--on:#fff;--line:#d8dde3;--ink:#18222d}
@@ -221,6 +223,27 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 #wheel button.here{background:var(--accent);color:var(--on)}
 #wheel small{display:block;font-size:9px}
 .month{touch-action:pan-y;user-select:none}
+/* pop-ups */
+dialog{border:0;border-radius:22px;padding:0;width:min(92vw,420px);box-shadow:0 24px 70px #0006;background:#fff;color:#202124}
+dialog[open]{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(16px) scale(.95)}}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+dialog::backdrop{background:#0b1a33a6;backdrop-filter:blur(4px)}
+dialog form{padding:0 22px 20px;text-align:right}
+dialog label,dialog p,dialog details,dialog #gbody{text-align:left}
+dialog h2{margin:0 -22px 14px;padding:18px 22px;font-size:19px;text-align:left;color:var(--on);background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 80%,#000),var(--accent))}
+dialog label{font-size:14px;font-weight:500}
+dialog input:not([type=checkbox]),dialog select,dialog textarea{margin-top:4px;border-radius:12px;background:#f6f8fc;font-weight:400}
+dialog form>button{margin-top:12px;min-width:92px;border:1px solid var(--line);border-radius:20px}
+dialog button.ok,dialog button[value=view]{background:var(--accent);color:var(--on)}
+dialog button.danger{background:#c5221f;border-color:#c5221f;color:#fff}
+.pop p{white-space:pre-line;font-size:16px}
+#game{border-top:0;padding:0}
+#game h2{margin:0 -22px;font-size:19px}
+#game button{float:none}
+body:not(.colourful) dialog h2{background:#fff;color:#202124;border-bottom:1px solid var(--line)}
+nav button{white-space:nowrap}
+@media(max-width:600px){nav button{font-size:12px;padding:0 8px}}
 </style>
 </head>
 <body>
@@ -228,7 +251,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
   <button id="prev" aria-label="Previous">‹</button><button id="now">Today</button><button id="fwd" aria-label="Next">›</button>
   <h1 id="title"></h1>
   <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
-  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Assignments</button><button id="tabstudy" aria-pressed="false">Study timetable</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  <nav class="seg"><button id="tabcal" aria-pressed="true">📅 Calendar</button><button id="tabmusic" aria-pressed="false">📝 Assignments</button><button id="tabstudy" aria-pressed="false">📚 Study timetable</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
 <div id="main">
   <aside><button id="add">Create</button><div id="wheel" aria-label="Month wheel"></div><div id="mini"></div><div id="next"></div></aside>
@@ -243,6 +266,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 </section>
  
 <dialog id="edit"><form method="dialog">
+  <h2>✏️ Calendar entry</h2>
   <label>Type<select id="kind"><option value="event">Timetable or event</option><option value="birthday">Birthday</option><option value="holiday">Holidays</option></select></label>
   <label>Name<input id="name"></label>
   <label>Date (or first day)<input id="date" type="date"></label>
@@ -256,6 +280,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 </form></dialog>
  
 <dialog id="settings"><form method="dialog">
+  <h2>⚙️ Settings</h2>
   <div>Calendar colour<div class="sw" id="accent"></div></div>
   <p><button type="button" id="pickbtn">Sports and teams I follow</button></p>
   <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
@@ -272,7 +297,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
   <h2 id="gname"></h2><p id="gwhen"></p><div id="gbody"></div><button>Close</button>
 </form></dialog>
 <dialog id="import"><form method="dialog">
-  <h2>Import timetable</h2>
+  <h2>📥 Import timetable</h2>
   <label>Monday of your first Week A<input id="weeka" type="date"></label>
   <label>Paste your timetable lines<textarea id="lines" placeholder="A,Mon,08:40,09:30,Maths,B12"></textarea></label>
   <button type="button" id="doimport">Import</button> <button>Cancel</button>
@@ -303,7 +328,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 <div class="week" id="st-week"></div>
 <p>Tap a session to remove it. “Make my timetable” keeps the sessions you added yourself.</p>
 </section>
-<dialog id="remind"><form method="dialog"><h2>Time to work on your assignments</h2><div id="rlist"></div>
+<dialog id="remind"><form method="dialog"><h2>⏰ Time to work on your assignments</h2><div id="rlist"></div>
   <button value="view">View assignments</button> <button>Remind me later</button></form></dialog>
 <div id="lock" hidden><form id="lockform">
   <svg viewBox="0 0 320 150" aria-hidden="true">
@@ -324,7 +349,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
   <p><button type="button" id="forgot">Forgot password?</button></p><p id="pwmsg" role="alert"></p>
 </form></div>
 <dialog id="sports"><form method="dialog">
-  <h2>Which sports do you follow?</h2>
+  <h2>🏆 Which sports do you follow?</h2>
   <details open><summary>Choose sports and teams</summary><div id="sportlist"></div></details>
   <button value="save">Save</button> <button value="">Cancel</button>
 </form></dialog>
@@ -336,7 +361,18 @@ let data={events:[],accent:'#1a73e8',from:'21:00',to:'06:00',view:'month',f1:tru
 try{Object.assign(data,JSON.parse(localStorage.getItem('mycal')||'{}'))}catch(e){}
 let shown=new Date(), editing=null, awakeUntil=0, lastDay='';
  
-function save(){try{localStorage.setItem('mycal',JSON.stringify(data))}catch(e){alert("This browser couldn't save. Turn off private browsing.")}}
+function popup(text,question){
+  return new Promise(done=>{
+    const d=el('dialog','pop'), f=el('form','');f.method='dialog';
+    f.append(el('h2','',question?'🗑️ Are you sure?':'💬 Just so you know'),el('p','',text));
+    if(question){const no=el('button','','Cancel');no.value='';f.append(no)}
+    const yes=el('button',question?'danger':'ok',question?'Delete':'OK');yes.value='yes';f.append(yes);
+    d.append(f);document.body.append(d);
+    d.onclose=()=>{d.remove();done(d.returnValue==='yes')};
+    d.showModal();
+  });
+}
+function save(){try{localStorage.setItem('mycal',JSON.stringify(data))}catch(e){popup("This browser couldn't save. Turn off private browsing.")}}
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const parse=s=>new Date(s+'T00:00');
@@ -518,7 +554,6 @@ function showGame(e){
     const found=Object.entries(e.teams||{}).find(([name])=>name.includes(mine));
     if(found) row('Your team',found[1]);
   }
-  $('game').style.borderTopColor=e.colour;
   $('game').showModal();
 }
  
@@ -607,7 +642,7 @@ function todos(){
     tick.onchange=()=>{t.done=tick.checked;save();todos();render()};
     const when=t.due?(t.due<today&&!t.done?'Overdue, ':'Due ')+show(parse(t.due),{weekday:'short',day:'numeric',month:'short'}):'';
     const del=el('button','','Delete');
-    del.onclick=()=>{if(confirm('Delete this assignment?')){data.tasks=data.tasks.filter(x=>x!==t);save();todos();render()}};
+    del.onclick=async()=>{if(await popup('Delete this assignment?',true)){data.tasks=data.tasks.filter(x=>x!==t);save();todos();render()}};
     row.append(tick,el('span','',t.name),el('small','',when),del);
     box.append(row);
   });
@@ -724,19 +759,19 @@ function open(e,d,time){
   $('edit').returnValue=''; $('edit').showModal();
 }
 $('add').onclick=()=>open(null);
-$('edit').onclose=()=>{
+$('edit').onclose=async()=>{
   const action=$('edit').returnValue;
   if(!action) return;
   if(action==='delete'){
-    if(!confirm('Delete this, including any repeats?')) return;
+    if(!await popup('Delete this, including any repeats?',true)) return;
     data.events=data.events.filter(x=>x!==editing);
   }else{
     const e={};
     ['kind','name','date','start','end','repeat','colour'].forEach(k=>e[k]=(k==='colour'?picked.colour:$(k).value).trim());
-    if(!e.name||!e.date){alert('Add a name and a date.');return}
+    if(!e.name||!e.date){popup('Add a name and a date.');return}
     e.pause=$('pause').checked;
     if(e.kind!=='event') e.start=e.end=e.repeat='';
-    if(e.kind==='holiday'){e.until=$('until').value||e.date;if(e.until<e.date){alert('The last day is before the first day.');return}}
+    if(e.kind==='holiday'){e.until=$('until').value||e.date;if(e.until<e.date){popup('The last day is before the first day.');return}}
     
     if(editing) Object.assign(editing,e); else data.events.push(e);
   }
@@ -744,7 +779,7 @@ $('edit').onclose=()=>{
 };
  
 $('read').onclick=()=>{
-  if(!window.speechSynthesis){alert("This browser can't read aloud.");return}
+  if(!window.speechSynthesis){popup("This browser can't read aloud.");return}
   const list=on(new Date()).filter(e=>!e.done).map(e=>e.kind==='task'?`Assignment due today, ${e.name}`:e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+clock(e.start)+', ':''}${e.name}`);
   const due=(data.tasks||[]).filter(t=>!t.done&&t.due&&t.due<iso(new Date())).map(t=>t.name);
   if(due.length) list.push('Overdue assignments: '+due.join(', '));
@@ -772,12 +807,12 @@ function importLines(text,weekA){
 }
 $('doimport').onclick=()=>{
   const a=$('weeka').value;
-  if(!a||parse(a).getDay()!==1){alert('Choose a Monday for your first Week A.');return}
+  if(!a||parse(a).getDay()!==1){popup('Choose a Monday for your first Week A.');return}
   const {out,bad}=importLines($('lines').value,a);
-  if(bad.length){alert('Please check these lines:\n'+bad.slice(0,5).join('\n'));return}
-  if(!out.length){alert('Paste your timetable lines first.');return}
+  if(bad.length){popup('Please check these lines:\n'+bad.slice(0,5).join('\n'));return}
+  if(!out.length){popup('Paste your timetable lines first.');return}
   data.events=data.events.filter(e=>!e.imported).concat(out);
-  save();render();$('import').close();alert(out.length+' classes added.');
+  save();render();$('import').close();popup(out.length+' classes added.');
 };
 $('pickbtn').onclick=()=>{$('settings').close();$('sports').returnValue='';sportsForm()};
 $('sports').onclose=()=>{
@@ -797,7 +832,7 @@ $('restore').onchange=async()=>{
     const b=JSON.parse(await $('restore').files[0].text());
     if(!Array.isArray(b.events)) throw 0;
     data=Object.assign(data,b);save();render();$('settings').close();
-  }catch(e){alert("That isn't a calendar backup file.")}
+  }catch(e){popup("That isn't a calendar backup file.")}
 };
  
 const phone=window.screen&&Math.min(screen.width,screen.height)<600;
@@ -1130,7 +1165,7 @@ const firebaseConfig={
   $('logout').onclick=async()=>{
     const timer=new Promise((_,no)=>setTimeout(()=>no(new Error('offline')),8000));
     try{await Promise.race([push(),timer])}
-    catch(e){alert("Your latest changes haven't saved online. Check your internet, then log out again.");return}
+    catch(e){popup("Your latest changes haven't saved online. Check your internet, then log out again.");return}
     await auth.signOut();clear();location.reload();
   };
 })();
