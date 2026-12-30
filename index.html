@@ -216,11 +216,11 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 .colourful #next{background:#fef7e0;border-radius:10px}
 .colourful .task{background:color-mix(in srgb,var(--accent) 8%,#fff);border:0;border-radius:12px;padding:10px;margin-top:8px}
 @media(max-width:600px){.colourful header{margin:4px 4px 0}.colourful #main{gap:4px;padding:4px}.colourful aside{box-shadow:none}.colourful #music,.colourful #study{margin:4px}}
-#wheel{flex:none;position:relative;height:46px;perspective:400px;overflow:hidden;touch-action:pan-y}
+#wheel{flex:none;position:relative;height:46px;perspective:400px;overflow:hidden;touch-action:pan-y;cursor:grab;user-select:none}
 #wheel button{position:absolute;left:50%;top:4px;width:46px;height:38px;padding:0;border-radius:9px;background:#fff;color:#202124;border:1px solid var(--line);font-size:13px;line-height:1.1}
 #wheel button.here{background:var(--accent);color:var(--on)}
 #wheel small{display:block;font-size:9px}
-.month{touch-action:pan-y}
+.month{touch-action:pan-y;user-select:none}
 </style>
 </head>
 <body>
@@ -673,7 +673,29 @@ function turn(n){
   if($('view').animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
     $('view').animate([{transform:`perspective(1400px) translateX(${Math.sign(n)*35}%) rotateY(${Math.sign(n)*55}deg)`,opacity:.2},{transform:'none',opacity:1}],{duration:350,easing:'ease-out'});
 }
-let spun=0, from=null;
+// drag across to move through months: one month for every `size` pixels
+function drag(box,size){
+  let start=null, moved=false;
+  box.addEventListener?.('pointerdown',e=>{
+    moved=false;
+    if(data.view==='month'&&e.button===0) start={x:e.clientX,y:e.clientY};
+  });
+  box.addEventListener?.('pointermove',e=>{
+    if(!start) return;
+    if(e.pointerType==='mouse'&&!e.buttons){start=null;return}
+    const x=e.clientX-start.x, y=e.clientY-start.y;
+    if(!moved){
+      if(Math.abs(x)<10||Math.abs(x)<Math.abs(y)) return;
+      moved=true;box.setPointerCapture(e.pointerId);
+    }
+    const n=Math.trunc(-x/size);
+    if(n){start.x-=n*size;turn(n)}
+  });
+  for(const end of ['pointerup','pointercancel']) box.addEventListener?.(end,()=>start=null);
+  // a drag shouldn't also count as a tap on a day or month
+  box.addEventListener?.('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+}
+let spun=0;
 for(const id of ['wheel','view']){
   $(id).addEventListener?.('wheel',e=>{
     const sideways=Math.abs(e.deltaX)>Math.abs(e.deltaY);
@@ -682,14 +704,7 @@ for(const id of ['wheel','view']){
     if(Date.now()-spun<300) return;
     spun=Date.now();turn((sideways?e.deltaX:e.deltaY)>0?1:-1);
   },{passive:false});
-  $(id).addEventListener?.('touchstart',e=>from=[e.touches[0].clientX,e.touches[0].clientY],{passive:true});
-  $(id).addEventListener?.('touchend',e=>{
-    if(!from||data.view!=='month') return;
-    const x=e.changedTouches[0].clientX-from[0], y=e.changedTouches[0].clientY-from[1];
-    from=null;
-    if(Math.abs(x)<50||Math.abs(x)<Math.abs(y)) return;
-    turn((x<0?1:-1)*Math.max(1,Math.round(Math.abs(x)/150)));
-  },{passive:true});
+  drag($(id),id==='wheel'?40:120);
 }
 $('now').onclick=()=>{shown=new Date();render()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(shown,b.dataset.v));
