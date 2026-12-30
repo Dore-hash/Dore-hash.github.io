@@ -115,6 +115,49 @@ button[value=save],#doimport{background:var(--accent);border-color:var(--accent)
 button[value=delete]{color:#c5221f}
 .sw button{border-radius:50%}
 .sw button,.sw button[aria-pressed=true]{border:0}
+#study{box-sizing:border-box}
+#study{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Roboto,system-ui,sans-serif}
+#study{margin:auto;padding:20px}
+#study h1{font-size:2rem;font-weight:800;margin:0}
+#study h2{font-size:1.1rem;margin:0 0 10px}
+#study p{margin:4px 0;color:var(--soft)}
+#study .panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin:18px 0}
+#study section{background:var(--card);border-radius:14px;padding:16px;min-width:0}
+#study input,#study select,#study button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+#study button{cursor:pointer}
+#study button.go{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:600}
+#study button:disabled,#study select:disabled,#study input:disabled{opacity:.5;cursor:default}
+#study :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#study .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+#study .chip{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+#study .chip b{flex:1;padding:5px 10px;border-radius:8px;color:#171a33;overflow-wrap:anywhere}
+#study .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+#study .day{background:var(--card);border-radius:12px;padding:8px;min-height:150px}
+#study .day h3{margin:0;font-size:1rem}
+#study .free{font-size:.78rem;color:var(--soft);margin-bottom:8px}
+#study .block{display:block;width:100%;text-align:left;border:0;color:#171a33;margin-bottom:6px;overflow-wrap:anywhere;font-size:.9rem;font-weight:800}
+#study .swatches{display:inline-flex;flex-wrap:wrap;gap:4px}
+#study .swatches button{width:32px;height:32px;padding:0;border-radius:50%}
+#study .swatches button[aria-pressed=true]{border:3px solid var(--ink)}
+#study .chip{flex-wrap:wrap}
+#study #st-msg{min-height:1.4em;font-weight:600;color:var(--ink)}
+#study h1{font-weight:400;font-size:22px}
+#study section{border:1px solid var(--line);border-radius:8px}
+#study button{border-radius:18px;padding:7px 14px}
+#study .week{grid-template-columns:56px repeat(7,minmax(90px,1fr));gap:0;overflow-x:auto;border-top:1px solid var(--line)}
+#study .week>div{border:solid var(--line);border-width:0 1px 1px 0;padding:3px;min-height:52px;min-width:0}
+#study .week .head{min-height:0;text-align:center;font-size:12px;text-transform:uppercase;color:var(--soft);padding:8px}
+#study .week .hour{font-size:11px;color:var(--soft);text-align:right}
+#study .week .open{background:#f1f3f4}
+#study .block{font-size:12px;border-radius:4px;padding:3px 5px;margin:0 0 2px;font-weight:500}
+
+
+#study .row{justify-content:flex-start;border:0;padding:0;margin:0 0 8px}
+#study{flex:1;min-height:0;overflow:auto;padding:16px}
+#lock{position:fixed;inset:0;z-index:20;background:#fff;display:grid;place-items:center}
+#lockform{width:min(90vw,320px);text-align:center}
+#lockform button{background:var(--accent);color:var(--on)}
+#night{z-index:30}
 </style>
 </head>
 <body>
@@ -122,20 +165,20 @@ button[value=delete]{color:#c5221f}
   <button id="prev" aria-label="Previous">‹</button><button id="now">Today</button><button id="fwd" aria-label="Next">›</button>
   <h1 id="title"></h1>
   <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
-  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">To-do</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
+  <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Assignments</button><button id="tabstudy" aria-pressed="false">Study timetable</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
 <div id="main">
   <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
   <div id="view"></div>
 </div>
 <section id="music" hidden>
-  <h2>To-do</h2>
-  <label>Task<input id="task" placeholder="Maths assignment"></label>
+  <h2>Assignments</h2>
+  <label>Assignment<input id="task" placeholder="Maths assignment"></label>
   <label>Due date (optional)<input id="due" type="date"></label>
-  <button id="load">Add task</button>
+  <button id="load">Add assignment</button>
   <div id="tasks"></div>
 </section>
- 
+
 <dialog id="edit"><form method="dialog">
   <label>Type<select id="kind"><option value="event">Timetable or event</option><option value="birthday">Birthday</option><option value="holiday">Holidays</option></select></label>
   <label>Name<input id="name"></label>
@@ -148,7 +191,7 @@ button[value=delete]{color:#c5221f}
   <div>Colour<div class="sw" id="colour"></div></div>
   <button value="save">Save</button> <button value="delete" id="del">Delete</button> <button value="">Cancel</button>
 </form></dialog>
- 
+
 <dialog id="settings"><form method="dialog">
   <div>Calendar colour<div class="sw" id="accent"></div></div>
   <label><input id="f1" type="checkbox" style="width:auto"> Show F1 races</label>
@@ -156,6 +199,7 @@ button[value=delete]{color:#c5221f}
   <label>Time format<select id="hours"><option value="24">24-hour</option><option value="12">12-hour</option></select></label>
   <label>Night starts<input id="from" type="time"></label>
   <label>Night ends<input id="to" type="time"></label>
+  <p><button type="button" id="logout" hidden>Log out</button></p>
   <p><button type="button" id="imp">Import timetable</button></p>
   <p><button type="button" id="backup">Download backup</button></p>
   <label>Restore a backup<input id="restore" type="file" accept=".json"></label>
@@ -170,14 +214,49 @@ button[value=delete]{color:#c5221f}
   <label>Paste your timetable lines<textarea id="lines" placeholder="A,Mon,08:40,09:30,Maths,B12"></textarea></label>
   <button type="button" id="doimport">Import</button> <button>Cancel</button>
 </form></dialog>
+<section id="study" hidden>
+<h1>Study timetable</h1>
+<p id="st-status">Loading your timetable…</p>
+<div class="panels">
+<section>
+<h2>1. Your subjects</h2>
+<div class="row"><input id="st-sName" placeholder="Subject name" maxlength="30" aria-label="Subject name"><span id="st-sColor"></span><label>Hours a week <input id="st-sHours" type="number" min="0.5" max="30" step="0.5" value="2" style="width:70px"></label><button id="st-addSub" class="go">Add subject</button></div>
+<div id="st-subs"></div>
+</section>
+<section>
+<h2>2. When you’re free</h2>
+<div class="row"><select id="st-aDay" aria-label="Day"></select><input id="st-aStart" type="time" value="16:00" aria-label="Free from"><span>to</span><input id="st-aEnd" type="time" value="18:00" aria-label="Free until"><button id="st-addFree" class="go">Add free time</button></div>
+<div id="st-frees"></div>
+</section>
+<section>
+<h2>3. Plan your week</h2>
+<div class="row"><label>Session length <select id="st-len"><option value="30">30 min</option><option value="45" selected>45 min</option><option value="60">1 hour</option></select></label><button id="st-make" class="go">Make my timetable</button></div>
+<p>Or choose a session yourself:</p>
+<div class="row"><select id="st-mSub" aria-label="Subject"></select><select id="st-mType" aria-label="Type"><option>Study</option><option>Homework</option></select><select id="st-mDay" aria-label="Day"></select><input id="st-mStart" type="time" value="16:00" aria-label="Start time"><label><input id="st-mMin" type="number" min="10" max="240" step="5" value="45" style="width:70px"> min</label><button id="st-addSes">Add session</button></div>
+</section>
+</div>
+<p id="st-msg" role="status"></p>
+<div class="row"><button id="st-wA">Week A</button><button id="st-wB">Week B</button><span id="st-now"></span><button id="st-flip">Swap which week is current</button><button id="st-copy">Copy these free times to the other week</button><button id="st-export">Export everything</button><button id="st-import">Import a file</button><input id="st-file" type="file" accept=".csv,text/csv" hidden></div>
+<div class="week" id="st-week"></div>
+<p>Tap a session to remove it. “Make my timetable” keeps the sessions you added yourself.</p>
+</section>
+<dialog id="remind"><form method="dialog"><h2>Time to work on your assignments</h2><div id="rlist"></div>
+  <button value="view">View assignments</button> <button>Remind me later</button></form></dialog>
+<div id="lock" hidden><form id="lockform">
+  <h2>My calendar</h2>
+  <label>Email<input id="email" type="email" autocomplete="email" required></label>
+  <label>Password<input id="pw" type="password" autocomplete="current-password" minlength="6"></label>
+  <button id="login">Log in</button> <button type="button" id="signup">Create account</button>
+  <p><button type="button" id="forgot">Forgot password?</button></p><p id="pwmsg" role="alert"></p>
+</form></div>
 <div id="night"></div>
- 
+
 <script>
 const $=id=>document.getElementById(id);
 let data={events:[],accent:'#1a73e8',from:'21:00',to:'06:00',view:'month',f1:true,bbl:true,hours:'24'};
 try{Object.assign(data,JSON.parse(localStorage.getItem('mycal')||'{}'))}catch(e){}
 let shown=new Date(), editing=null, awakeUntil=0, lastDay='';
- 
+
 function save(){try{localStorage.setItem('mycal',JSON.stringify(data))}catch(e){alert("This browser couldn't save. Turn off private browsing.")}}
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -186,7 +265,7 @@ const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
 const monday=d=>add(d,-((d.getDay()+6)%7));
 const show=(d,o)=>d.toLocaleDateString('en-AU',o);
 const textOn=h=>{const [r,g,b]=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));return r*.299+g*.587+b*.114>150?'#000':'#fff'};
- 
+
 const COLOURS={Red:'#c62828',Orange:'#ef6c00',Yellow:'#f9c80e',Green:'#2e7d32',Teal:'#1f6f8b',Blue:'#1a73e8',Purple:'#6a1b9a',Pink:'#d81b60',Grey:'#546e7a',Black:'#212121'};
 const picked={};
 function pick(id,value){
@@ -228,7 +307,7 @@ Abu Dhabi,12-12T17:00+04:00`.split('\n').map(line=>{
   const [name,t]=line.split(','), d=new Date('2027-'+t);
   return {f1:true,kind:'event',name:`🏁 ${name} GP`,date:`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,start:d.toTimeString().slice(0,5),colour:'#c62828'};
 });
- 
+
 const SPORTS={f1:['🏁','#c62828'],bbl:['🏏','#2e7d32']};
 function sport(kind){
   return ((data.sports||{})[kind]||[]).map(x=>{
@@ -255,11 +334,22 @@ function report(x){
   const over=x.at&&Date.now()>x.at;
   return `${x.name.slice(2).trim()}. ${x.result||(over?'Results are not in yet':'Starts at '+clock(x.start))}`;
 }
- 
+
+var studyData;
+function study(d){
+  const S=studyData;
+  if(!S) return [];
+  const week=(Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5+3)/7)+(S.flip||0))%2;
+  const hm=n=>pad(Math.floor(n/60))+':'+pad(n%60);
+  return S.sessions.filter(x=>x.day===(d.getDay()+6)%7&&(x.week||0)===week).flatMap(x=>{
+    const sub=S.subjects.find(y=>y.id===x.sub);
+    return sub?[{kind:'study',name:`${sub.name} (${x.type})`,date:iso(d),start:hm(x.start),end:hm(x.start+x.dur),colour:sub.color}]:[];
+  });
+}
 function on(d){
   const key=iso(d);
   const off=data.events.some(h=>h.kind==='holiday'&&key>=h.date&&key<=h.until);
-  return data.events.concat(games()).filter(e=>{
+  return data.events.concat(off?[]:study(d),games(),(data.tasks||[]).filter(t=>t.due).map(t=>({kind:'task',name:t.name,date:t.due,done:t.done,colour:t.done?'#9aa0a6':'#e37400'}))).filter(e=>{
     if(e.kind==='holiday') return key>=e.date&&key<=e.until;
     if(e.repeat&&off&&e.pause!==false) return false;
     if(e.kind==='birthday'){
@@ -302,17 +392,17 @@ function showGame(e){
   $('game').style.borderTopColor=e.colour;
   $('game').showModal();
 }
- 
-const label=e=>e.kind==='holiday'?`🏖️ ${e.name}`:e.kind==='birthday'?`🎂 ${e.name}`:`${e.start?clock(e.start)+' ':''}${e.name}`;
- 
+
+const label=e=>e.kind==='task'?`${e.done?'✓':'📝'} ${e.name}`:e.kind==='holiday'?`🏖️ ${e.name}`:e.kind==='birthday'?`🎂 ${e.name}`:`${e.start?clock(e.start)+' ':''}${e.name}`;
+
 function el(tag,cls,text){const x=document.createElement(tag);x.className=cls;if(text!==undefined)x.textContent=text;return x}
 function chip(e){
   const b=el('button','ev',label(e));
   b.style.background=e.colour; b.style.color=textOn(e.colour);
-  b.onclick=k=>{k.stopPropagation();if(e.sport)showGame(e);else open(e)};
+  b.onclick=k=>{k.stopPropagation();if(e.sport)showGame(e);else if(e.kind==='task')tab('music');else if(e.kind==='study')tab('study');else open(e)};
   return b;
 }
- 
+
 function render(){
   document.documentElement.style.setProperty('--accent',data.accent);
   document.documentElement.style.setProperty('--on',textOn(data.accent));
@@ -368,36 +458,51 @@ function mini(){
     m.append(b);
   }
 }
-function tab(music){
-  $('music').hidden=!music;$('main').hidden=music;
-  $('tabmusic').setAttribute('aria-pressed',music);$('tabcal').setAttribute('aria-pressed',!music);
-  ['prev','now','fwd','title','read','views'].forEach(i=>$(i).hidden=music);
-  if(music) todos();
+function tab(name){
+  $('main').hidden=name!=='cal';$('music').hidden=name!=='music';$('study').hidden=name!=='study';
+  for(const n of ['cal','music','study']) $('tab'+n).setAttribute('aria-pressed',n===name);
+  ['prev','now','fwd','title','read','views'].forEach(i=>$(i).hidden=name!=='cal');
+  if(name==='music') todos();
 }
 function todos(){
   const box=$('tasks'), today=iso(new Date());
   box.textContent='';
   data.tasks=data.tasks||[];
-  if(!data.tasks.length) box.append(el('p','','Nothing to do.'));
+  if(!data.tasks.length) box.append(el('p','','No assignments.'));
   [...data.tasks].sort((a,b)=>a.done-b.done||(a.due||'9999').localeCompare(b.due||'9999')).forEach(t=>{
     const row=el('div','task'+(t.done?' done':''));
     const tick=el('input','');tick.type='checkbox';tick.checked=t.done;tick.setAttribute('aria-label','Done: '+t.name);
-    tick.onchange=()=>{t.done=tick.checked;save();todos()};
+    tick.onchange=()=>{t.done=tick.checked;save();todos();render()};
     const when=t.due?(t.due<today&&!t.done?'Overdue, ':'Due ')+show(parse(t.due),{weekday:'short',day:'numeric',month:'short'}):'';
     const del=el('button','','Delete');
-    del.onclick=()=>{if(confirm('Delete this task?')){data.tasks=data.tasks.filter(x=>x!==t);save();todos()}};
+    del.onclick=()=>{if(confirm('Delete this assignment?')){data.tasks=data.tasks.filter(x=>x!==t);save();todos();render()}};
     row.append(tick,el('span','',t.name),el('small','',when),del);
     box.append(row);
   });
 }
-$('tabcal').onclick=()=>tab(false);$('tabmusic').onclick=()=>tab(true);
+$('tabcal').onclick=()=>tab('cal');$('tabmusic').onclick=()=>tab('music');$('tabstudy').onclick=()=>tab('study');
+
+// assignment reminder: on opening, then every 2 hours
+let reminded=0;
+function remind(){
+  if(!$('lock').hidden||Date.now()-reminded<72e5||document.querySelector('dialog[open]')||$('night').style.display==='grid') return;
+  const soon=iso(add(new Date(),3));
+  const list=(data.tasks||[]).filter(t=>!t.done&&(!t.due||t.due<=soon));
+  if(!list.length) return;
+  reminded=Date.now();
+  $('rlist').textContent='';
+  list.forEach(t=>$('rlist').append(el('p','',t.name+(t.due?', due '+show(parse(t.due),{weekday:'short',day:'numeric',month:'short'}):''))));
+  $('remind').returnValue='';$('remind').showModal();
+}
+$('remind').onclose=()=>{if($('remind').returnValue==='view')tab('music')};
+setInterval(remind,60000);setTimeout(remind,1500);
 $('load').onclick=()=>{
   const name=$('task').value.trim();
   if(!name) return;
   data.tasks=(data.tasks||[]).concat({name,due:$('due').value,done:false});
-  $('task').value=$('due').value='';save();todos();
+  $('task').value=$('due').value='';save();todos();render();
 };
- 
+
 function upcoming(){
   for(let i=0;i<366;i++){
     const d=add(new Date(),i), b=on(d).filter(e=>e.kind==='birthday');
@@ -417,7 +522,7 @@ function step(n){
 $('prev').onclick=()=>step(-1); $('fwd').onclick=()=>step(1);
 $('now').onclick=()=>{shown=new Date();render()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(shown,b.dataset.v));
- 
+
 function kindChanged(){document.querySelectorAll('.t').forEach(x=>x.hidden=$('kind').value!=='event');document.querySelector('.h').hidden=$('kind').value!=='holiday'}
 $('kind').onchange=kindChanged;
 function open(e,d,time){
@@ -451,16 +556,16 @@ $('edit').onclose=()=>{
   }
   save();render();
 };
- 
+
 $('read').onclick=()=>{
   if(!window.speechSynthesis){alert("This browser can't read aloud.");return}
-  const list=on(new Date()).map(e=>e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+clock(e.start)+', ':''}${e.name}`);
-  const due=(data.tasks||[]).filter(t=>!t.done&&t.due&&t.due<=iso(new Date())).map(t=>t.name);
-  if(due.length) list.push('Tasks due: '+due.join(', '));
+  const list=on(new Date()).filter(e=>!e.done).map(e=>e.kind==='task'?`Assignment due today, ${e.name}`:e.sport?report(e):e.kind==='holiday'?`Holidays, ${e.name}`:e.kind==='birthday'?`It's ${e.name}'s birthday`:`${e.start?'At '+clock(e.start)+', ':''}${e.name}`);
+  const due=(data.tasks||[]).filter(t=>!t.done&&t.due&&t.due<iso(new Date())).map(t=>t.name);
+  if(due.length) list.push('Overdue assignments: '+due.join(', '));
   speechSynthesis.cancel();
   speechSynthesis.speak(new SpeechSynthesisUtterance(list.length?'Today. '+list.join('. '):'Nothing on today.'));
 };
- 
+
 $('opts').onclick=()=>{pick('accent',data.accent);['from','to'].forEach(k=>$(k).value=data[k]);$('f1').checked=data.f1;$('bbl').checked=data.bbl;$('hours').value=data.hours;$('settings').returnValue='';$('settings').showModal()};
 $('settings').onclose=()=>{
   if($('settings').returnValue!=='save') return;
@@ -500,7 +605,7 @@ $('restore').onchange=async()=>{
     data=Object.assign(data,b);save();render();$('settings').close();
   }catch(e){alert("That isn't a calendar backup file.")}
 };
- 
+
 async function keepAwake(){try{await navigator.wakeLock.request('screen')}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){keepAwake();tick()}});
 document.addEventListener('click',keepAwake,{once:true});
@@ -513,7 +618,327 @@ function tick(){
   $('night').textContent=clock(t);
 }
 tick();setInterval(tick,5000);keepAwake();updateSports();setInterval(updateSports,6e5);
+
+// Study timetable
+(()=>{
+const DAYS=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const $=id=>document.getElementById('st-'+id);
+let S={subjects:[],free:[],sessions:[]},ref=null,ready=false,pending=null,saving=false,armed=null,dl=null,W=0;
+const thisWeek=()=>{const n=new Date();return(Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())/864e5+3)/7)+(S.flip||0))%2};
+const inW=(x,w=W)=>(x.week||0)===w;
+
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const time=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const say=t=>$('msg').textContent=t;
+const status=t=>$('status').textContent=t;
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+const overlaps=(d,a,b,w=W)=>S.sessions.some(x=>inW(x,w)&&x.day===d&&a<x.start+x.dur&&b>x.start);
+
+async function save(){
+  studyData=S;render();window.render();
+  if(!ref){try{localStorage.setItem('planner',JSON.stringify(S))}catch(e){}return}
+  pending=JSON.parse(JSON.stringify(S));
+  if(saving)return;
+  saving=true;status('Saving…');
+  try{while(pending){const d=pending;pending=null;await ref.set(d)}status('Saved. Your timetable syncs to your other devices.')}
+  catch(e){pending=null;status('Couldn’t save. Check your connection and that you have permission to use this page, then make the change again.')}
+  saving=false;
+}
+
+const COLOURS=[['Yellow','#ffe100'],['Green','#22dd55'],['Pink','#ff4fb0'],['Blue','#24a8ff'],['Orange','#ff8a00'],['Purple','#b57bff'],['Red','#ff4d4d'],['Teal','#00d9c8']];
+const OLD=['#ffd84d','#8ee6b0','#ff9fc4','#8fd0ff','#ffb27a','#c9b0ff','#ff8f8f','#6fdcd6'];
+let newColour=COLOURS[0][1];
+function swatches(current,pick){
+  const box=el('span','','swatches');
+  COLOURS.forEach(([name,hex])=>{
+    const b=el('button');b.type='button';b.style.background=hex;b.title=name;
+    b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',hex===current);
+    b.onclick=()=>pick(hex);box.append(b);
+  });
+  return box;
+}
+function showNewColour(){$('sColor').replaceChildren(swatches(newColour,hex=>{newColour=hex;showNewColour()}))}
+
+function removeBtn(fn){const b=el('button','Remove');b.onclick=()=>{fn();save()};return b}
+
+function render(){
+  const subs=$('subs'),sel=$('mSub'),keep=sel.value;
+  subs.replaceChildren();sel.replaceChildren();
+  S.subjects.forEach(s=>{
+    const row=el('div','','chip'),name=el('b',s.name+', '+s.hours+' h');
+    name.style.background=s.color;
+    const c=swatches(s.color,hex=>{s.color=hex;save()});
+    row.append(name,c,removeBtn(()=>{S.subjects=S.subjects.filter(x=>x!==s);S.sessions=S.sessions.filter(x=>x.sub!==s.id)}));
+    subs.append(row);
+    sel.add(new Option(s.name,s.id));
+  });
+  if(S.subjects.some(s=>s.id===keep))sel.value=keep;
+  if(!S.subjects.length)subs.append(el('p','Add your first subject above.'));
+  const frees=$('frees');frees.replaceChildren();
+  $('wA').className=W?'':'go';$('wB').className=W?'go':'';
+  $('now').textContent='This week is Week '+'AB'[thisWeek()];
+  S.free.filter(f=>inW(f)).sort((a,b)=>a.day-b.day||a.start-b.start).forEach(f=>{
+    const row=el('div','','chip');
+    row.append(el('span',DAYS[f.day]+' '+time(f.start)+' to '+time(f.end)),removeBtn(()=>S.free=S.free.filter(x=>x!==f)));
+    frees.append(row);
+  });
+  if(!frees.children.length)frees.append(el('p','Add the times you can study in Week '+'AB'[W]+'.'));
+  const week=$('week');week.replaceChildren(el('div','','head'));
+  DAYS.forEach(n=>week.append(el('div',n.slice(0,3),'head')));
+  const list=S.sessions.filter(x=>inW(x)),free=S.free.filter(f=>inW(f));
+  const lo=Math.min(7,...list.concat(free).map(x=>Math.floor(x.start/60)));
+  const hi=Math.max(20,...list.map(x=>Math.floor(x.start/60)),...free.map(f=>Math.ceil(f.end/60)-1));
+  for(let h=lo;h<=hi;h++){
+    week.append(el('div',time(h*60),'hour'));
+    DAYS.forEach((_,d)=>{
+      const cell=el('div','',free.some(f=>f.day===d&&f.start<(h+1)*60&&f.end>h*60)?'open':'');
+      list.filter(x=>x.day===d&&Math.floor(x.start/60)===h).sort((a,b)=>a.start-b.start).forEach(x=>{
+        const s=S.subjects.find(s=>s.id===x.sub);if(!s)return;
+        const b=el('button',armed===x.id?'Tap again to remove':time(x.start)+'–'+time(x.start+x.dur)+' '+s.name+' ('+x.type+')','block');
+        b.style.background=s.color;
+        b.onclick=()=>{if(!ready)return;if(armed===x.id){S.sessions=S.sessions.filter(y=>y!==x);armed=null;save()}else{armed=x.id;render()}};
+        cell.append(b);
+      });
+      week.append(cell);
+    });
+  }
+}
+
+$('addSub').onclick=()=>{
+  const name=$('sName').value.trim(),hours=+$('sHours').value;
+  if(!name||!(hours>0))return say('Enter a subject name and hours a week.');
+  S.subjects.push({id:uid(),name,color:newColour,hours});
+  $('sName').value='';
+  newColour=COLOURS[S.subjects.length%COLOURS.length][1];showNewColour();
+  say('');save();
+};
+$('addFree').onclick=()=>{
+  const day=+$('aDay').value,a=$('aStart').value,b=$('aEnd').value;
+  if(!a||!b||mins(b)<=mins(a))return say('The end time needs to be after the start time.');
+  const start=mins(a),end=mins(b);
+  if(S.free.some(f=>inW(f)&&f.day===day&&f.start===start&&f.end===end))return say('You’ve already added that time.');
+  S.free.push({day,start,end,week:W});say('Free time added to Week '+'AB'[W]+'.');save();
+};
+$('addSes').onclick=()=>{
+  const sub=$('mSub').value,day=+$('mDay').value,t=$('mStart').value,dur=+$('mMin').value;
+  if(!sub)return say('Add a subject first.');
+  if(!t||!(dur>=10&&dur<=240))return say('Enter a start time and a length from 10 to 240 minutes.');
+  const start=mins(t);
+  if(start+dur>1440)return say('That session runs past midnight. Pick an earlier time.');
+  if(overlaps(day,start,start+dur))return say('That clashes with another session. Pick a different time.');
+  S.sessions.push({id:uid(),sub,day,start,dur,type:$('mType').value,auto:false,week:W});
+  say('Session added.');save();
+};
+$('make').onclick=()=>{
+  if(!S.subjects.length||!S.free.length)return say('Add at least one subject and one free time first.');
+  const len=+$('len').value;
+  S.sessions=S.sessions.filter(x=>!x.auto);
+  const missed=new Set();
+  [0,1].forEach(w=>{
+  const need={};
+  S.subjects.forEach(s=>need[s.id]=s.hours*60-S.sessions.filter(x=>inW(x,w)&&x.sub===s.id).reduce((t,x)=>t+x.dur,0));
+  // Free blocks for each day, with a 10 minute break after each
+  const slots=DAYS.map((_,d)=>{
+    const out=[];
+    const joined=[];
+    S.free.filter(f=>inW(f,w)&&f.day===d).sort((a,b)=>a.start-b.start).forEach(f=>{
+      const p=joined[joined.length-1];
+      if(p&&f.start<=p.end)p.end=Math.max(p.end,f.end);else joined.push({start:f.start,end:f.end});
+    });
+    joined.forEach(f=>{
+      for(let t=f.start;t+len<=f.end;){
+        if(overlaps(d,t,t+len+10,w)){t+=5;continue}
+        out.push(t);t+=len+10;
+      }
+    });
+    return out;
+  });
+  const last=[];
+  // One session per day in turn, so work is spread across the week
+  while(slots.some(a=>a.length)&&Object.values(need).some(n=>n>0)){
+    slots.forEach((a,d)=>{
+      if(!a.length)return;
+      let list=(w?[...S.subjects].reverse():S.subjects).filter(s=>need[s.id]>0).sort((p,q)=>need[q.id]-need[p.id]);
+      if(!list.length)return;
+      const s=list.find(s=>s.id!==last[d])||list[0];
+      S.sessions.push({id:uid(),sub:s.id,day:d,start:a.shift(),dur:len,type:'Study',auto:true,week:w});
+      need[s.id]-=len;last[d]=s.id;
+    });
+  }
+  S.subjects.forEach(s=>{if(need[s.id]>0)missed.add(s.name+' (Week '+'AB'[w]+')')});
+  });
+  say(missed.size?'Timetables made, but there isn’t enough free time for all the hours in: '+[...missed].join(', ')+'.':'Your Week A and Week B timetables are ready.');
+  save();
+};
+
+function lock(on){document.querySelectorAll('.panels button,.panels input,.panels select').forEach(e=>e.disabled=on);ready=!on}
+function load(d){let free=d.free||[],sessions=d.sessions||[];
+  if(!d.fortnight){free=free.concat(free.map(f=>({...f,week:1})));sessions=sessions.concat(sessions.map(x=>({...x,id:uid(),week:1})))}
+  S={subjects:d.subjects||[],free,sessions,flip:d.flip||0,fortnight:true};
+  S.subjects.forEach(s=>{const i=OLD.indexOf(s.color);if(i>=0)s.color=COLOURS[i][1]});render()}
+
+S.fortnight=true;W=thisWeek();
+$('wA').onclick=()=>{W=0;armed=null;render()};
+$('wB').onclick=()=>{W=1;armed=null;render()};
+$('flip').onclick=()=>{if(!ready)return;S.flip=S.flip?0:1;W=thisWeek();save()};
+$('copy').onclick=()=>{
+  if(!ready)return;
+  const o=1-W;
+  S.free.filter(f=>inW(f)).forEach(f=>{if(!S.free.some(g=>inW(g,o)&&g.day===f.day&&g.start===f.start&&g.end===f.end))S.free.push({...f,week:o})});
+  say('Free times copied to Week '+'AB'[o]+'.');save();
+};
+$('export').onclick=async()=>{
+  if(!ready)return;
+  const q=v=>'"'+String(v).replace(/^[=+@-]/,"'$&").replace(/"/g,'""')+'"';
+  const sub=id=>S.subjects.find(s=>s.id===id)||{};
+  const colour=h=>(COLOURS.find(c=>c[1]===h)||[h])[0];
+  const rows=[['Record','Week','Day','Start','End','Subject','Type','Colour','Hours a week','Automatic']];
+  S.subjects.forEach(s=>rows.push(['Subject','','','','',s.name,'',colour(s.color),s.hours]));
+  const order=(a,b)=>(a.week||0)-(b.week||0)||a.day-b.day||a.start-b.start;
+  [...S.free].sort(order).forEach(f=>rows.push(['Free time','AB'[f.week||0],DAYS[f.day],time(f.start),time(f.end),'','','','']));
+  [...S.sessions].sort(order).forEach(x=>rows.push(['Session','AB'[x.week||0],DAYS[x.day],time(x.start),time(x.start+x.dur),sub(x.sub).name||'',x.type,colour(sub(x.sub).color||''),'',x.auto?'Yes':'']));
+  const data='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),filename='study-timetable.csv';
+  try{
+    if(dl)await dl.save({filename,data});
+    else{const a=el('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click()}
+  }catch(e){say('The export didn’t finish. Press Export everything to try again.')}
+};
+function readCSV(text){
+  const rows=[[]];let v='',quoted=false;
+  text=text.replace(/^\ufeff/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(quoted){if(c!=='"')v+=c;else if(text[i+1]==='"'){v+='"';i++}else quoted=false}
+    else if(c==='"')quoted=true;
+    else if(c===','){rows[rows.length-1].push(v);v=''}
+    else if(c==='\n'){rows[rows.length-1].push(v);v='';rows.push([])}
+    else if(c!=='\r')v+=c;
+  }
+  rows[rows.length-1].push(v);
+  return rows.filter(r=>r.some(x=>x));
+}
+function readTime(t){
+  const m=/^(\d{1,2}):(\d\d)(?::\d\d)?\s*([ap]m)?$/i.exec(t.trim());
+  if(!m)throw 0;
+  let h=+m[1];if(m[3])h=h%12+(m[3].toLowerCase()==='pm'?12:0);
+  if(h>23||+m[2]>59)throw 0;
+  return h*60+ +m[2];
+}
+function fromCSV(text){
+  const [head,...rows]=readCSV(text);
+  if(!head||head[0]!=='Record'||head[5]!=='Subject')throw 0;
+  const out={subjects:[],free:[],sessions:[],flip:S.flip||0,fortnight:true};
+  const clean=v=>(v||'').replace(/^'(?=[=+@-])/,'');
+  rows.filter(r=>r[0]==='Subject').forEach(r=>{
+    const name=clean(r[5]),hours=+r[8];
+    if(!name||!(hours>0))throw 0;
+    const found=COLOURS.find(c=>c[0]===r[7]);
+    out.subjects.push({id:uid(),name,hours,color:found?found[1]:COLOURS[out.subjects.length%COLOURS.length][1]});
+  });
+  rows.filter(r=>r[0]!=='Subject').forEach(r=>{
+    const week=['A','B'].indexOf(r[1]),day=DAYS.indexOf(r[2]),start=readTime(r[3]||''),end=readTime(r[4]||'');
+    if(week<0||day<0||end<=start)throw 0;
+    if(r[0]==='Free time')out.free.push({week,day,start,end});
+    else{
+      const s=out.subjects.find(s=>s.name===clean(r[5]));
+      if(r[0]!=='Session'||!s)throw 0;
+      out.sessions.push({id:uid(),sub:s.id,week,day,start,dur:end-start,type:r[6]==='Homework'?'Homework':'Study',auto:r[9]==='Yes'});
+    }
+  });
+  return out;
+}
+$('import').onclick=()=>{if(ready)$('file').click()};
+$('file').onchange=async()=>{
+  const f=$('file').files[0];$('file').value='';
+  if(!f)return;
+  let data;
+  try{data=fromCSV(await f.text())}catch(e){return say('That file couldn’t be read. Choose a CSV made with Export everything.')}
+  const box=$('msg'),yes=el('button','Replace my timetable','go'),no=el('button','Cancel');
+  box.replaceChildren(el('span','Importing replaces everything in your current timetable. '),yes,no);
+  yes.onclick=()=>{S=data;armed=null;say('Timetable imported.');save()};
+  no.onclick=()=>say('Import cancelled.');
+};
+DAYS.forEach((d,i)=>{$('aDay').add(new Option(d,i));$('mDay').add(new Option(d,i))});
+showNewColour();render();lock(true);
+
+try{const d=JSON.parse(localStorage.getItem('planner'));if(d)load(d)}catch(e){}
+W=thisWeek();studyData=S;render();lock(false);status('');window.render();
+})();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+// Paste the config from your Firebase project here
+const firebaseConfig={
+  apiKey:'PASTE_HERE',
+  authDomain:'PASTE_HERE',
+  projectId:'PASTE_HERE',
+  appId:'PASTE_HERE'
+};
+(()=>{
+  if(firebaseConfig.apiKey==='PASTE_HERE') return;
+  const $=id=>document.getElementById(id), box=localStorage;
+  const pages=locked=>{$('lock').hidden=!locked;document.querySelectorAll('header,#main,#music,#study').forEach(x=>x.inert=locked)};
+  const msg=t=>$('pwmsg').textContent=t;
+  pages(true);
+  if(!window.firebase){msg("Couldn't reach the login service. Check your internet and reload.");return}
+  firebase.initializeApp(firebaseConfig);
+  const auth=firebase.auth(), db=firebase.firestore();
+  const here=()=>({cal:box.getItem('mycal')||'',planner:box.getItem('planner')||''});
+  const put=d=>[['mycal',d.cal],['planner',d.planner]].forEach(([k,v])=>v?box.setItem(k,v):box.removeItem(k));
+  const clear=()=>['mycal','planner','owner','synced'].forEach(k=>box.removeItem(k));
+  let doc=null, started=false;
+  async function push(){
+    const d=here(), text=JSON.stringify(d);
+    if(!doc||text===box.getItem('synced')) return;
+    await doc.set(d);
+    box.setItem('synced',text);
+  }
+  auth.onAuthStateChanged(async u=>{
+    if(!u) return;
+    try{
+      const ref=db.collection('calendars').doc(u.uid);
+      if(box.getItem('owner')!==u.uid){
+        const snap=await ref.get({source:'server'});
+        // a different person's data never carries over; unclaimed data goes to a new account
+        if(snap.exists) put(snap.data());
+        else if(box.getItem('owner')) put({cal:'',planner:''});
+        box.setItem('owner',u.uid);
+        if(snap.exists) box.setItem('synced',JSON.stringify(here())); else box.removeItem('synced');
+        location.reload();return;
+      }
+      if(started) return;
+      started=true;doc=ref;pages(false);$('logout').hidden=false;
+      ref.onSnapshot(snap=>{
+        if(!snap.exists||snap.metadata.fromCache||snap.metadata.hasPendingWrites) return;
+        const d=snap.data(), theirs=JSON.stringify({cal:d.cal,planner:d.planner});
+        const unsent=JSON.stringify(here())!==box.getItem('synced');
+        if(unsent||theirs===box.getItem('synced')||document.querySelector('dialog[open]')) return;
+        put(d);box.setItem('synced',theirs);location.reload();
+      });
+      setInterval(()=>push().catch(e=>console.warn('Sync failed',e)),3000);
+    }catch(e){msg("Couldn't load your calendar: "+e.message)}
+  });
+  const sign=async method=>{
+    msg('Please wait...');
+    try{await auth[method]($('email').value.trim(),$('pw').value);$('pw').value=''}
+    catch(e){msg(e.message)}
+  };
+  $('lockform').onsubmit=e=>{e.preventDefault();sign('signInWithEmailAndPassword')};
+  $('signup').onclick=()=>sign('createUserWithEmailAndPassword');
+  $('forgot').onclick=async()=>{
+    try{await auth.sendPasswordResetEmail($('email').value.trim());msg('Check your email for a reset link.')}
+    catch(e){msg('Type your email above, then tap Forgot password.')}
+  };
+  $('logout').onclick=async()=>{
+    const timer=new Promise((_,no)=>setTimeout(()=>no(new Error('offline')),8000));
+    try{await Promise.race([push(),timer])}
+    catch(e){alert("Your latest changes haven't saved online. Check your internet, then log out again.");return}
+    await auth.signOut();clear();location.reload();
+  };
+})();
 </script>
 </body>
 </html>
- 
