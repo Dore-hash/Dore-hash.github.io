@@ -205,11 +205,10 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 .colourful #music,.colourful #study{margin:10px}
 .colourful h1,.colourful #music h2{color:color-mix(in srgb,var(--accent) 75%,#000)}
 .colourful .head{background:color-mix(in srgb,var(--accent) 18%,#fff);color:#202124}
-.colourful .month .cell:nth-child(7n+1),.colourful .month .cell:nth-child(7n+4){background:#e8f0fe}
-.colourful .month .cell:nth-child(7n+2),.colourful .month .cell:nth-child(7n+5){background:#fef7e0}
-.colourful .month .cell:nth-child(7n+3),.colourful .month .cell:nth-child(7n+6){background:#e6f4ea}
-.colourful .month .cell:nth-child(7n){background:#fce8e6}
-.colourful .month .cell.other{background:#f1f3f4}
+.colourful .month .cell:nth-child(odd){background:#fff}
+.colourful .month .cell:nth-child(even){background:color-mix(in srgb,var(--accent) 18%,#fff)}
+.colourful .month .cell.other:nth-child(odd){background:#f1f3f4}
+.colourful .month .cell.other:nth-child(even){background:#e2e5e9}
 .colourful .month .cell.today{box-shadow:inset 0 0 0 3px var(--accent)}
 .colourful .times .cell:nth-child(even){background:color-mix(in srgb,var(--accent) 6%,#fff)}
 .colourful #add{background:linear-gradient(135deg,#ea4335,#fbbc04);color:#202124}
@@ -217,6 +216,13 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
 .colourful #next{background:#fef7e0;border-radius:10px}
 .colourful .task{background:color-mix(in srgb,var(--accent) 8%,#fff);border:0;border-radius:12px;padding:10px;margin-top:8px}
 @media(max-width:600px){.colourful header{margin:4px 4px 0}.colourful #main{gap:4px;padding:4px}.colourful aside{box-shadow:none}.colourful #music,.colourful #study{margin:4px}}
+#wheel{flex:none;position:relative;height:74px;perspective:700px;overflow:hidden;touch-action:pan-y}
+#wheel button{position:absolute;left:50%;top:8px;width:86px;height:58px;padding:0;border-radius:14px;background:#fff;color:#202124;border:1px solid var(--line);font-size:17px;line-height:1.2}
+#wheel button.here{background:var(--accent);color:var(--on)}
+#wheel small{display:block;font-size:11px}
+.month{touch-action:pan-y}
+.colourful #wheel button{box-shadow:0 4px 12px #0004}
+@media(max-width:600px){#wheel{height:66px}#wheel button{width:62px;height:50px;top:6px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -226,6 +232,7 @@ body.colourful{background:linear-gradient(135deg,color-mix(in srgb,var(--accent)
   <div class="seg" id="views"><button data-v="month">Month</button><button data-v="week">Week</button><button data-v="day">Day</button></div>
   <nav class="seg"><button id="tabcal" aria-pressed="true">Calendar</button><button id="tabmusic" aria-pressed="false">Assignments</button><button id="tabstudy" aria-pressed="false">Study timetable</button></nav><button id="read" class="icon" aria-label="Read my day" title="Read my day"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4zM15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></svg>Read my day</button><button id="opts" class="icon" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Settings</button>
 </header>
+<div id="wheel" aria-label="Month wheel"></div>
 <div id="main">
   <aside><button id="add">Create</button><div id="mini"></div><div id="next"></div></aside>
   <div id="view"></div>
@@ -571,6 +578,7 @@ function render(){
   }
   upcoming();
   mini();
+  wheel();
   document.body.classList.toggle('colourful',!data.minimal);
 }
 function mini(){
@@ -585,6 +593,7 @@ function mini(){
   }
 }
 function tab(name){
+  $('wheel').hidden=name!=='cal'||data.view!=='month';
   $('main').hidden=name!=='cal';$('music').hidden=name!=='music';$('study').hidden=name!=='study';
   for(const n of ['cal','music','study']) $('tab'+n).setAttribute('aria-pressed',n===name);
   ['prev','now','fwd','title','read','views'].forEach(i=>$(i).hidden=name!=='cal');
@@ -645,7 +654,46 @@ function step(n){
   else shown=add(shown,n*(data.view==='week'?7:1));
   render();
 }
-$('prev').onclick=()=>step(-1); $('fwd').onclick=()=>step(1);
+$('prev').onclick=()=>turn(-1); $('fwd').onclick=()=>turn(1);
+function wheel(){
+  const box=$('wheel');
+  box.hidden=data.view!=='month'||$('main').hidden===true;
+  box.textContent='';
+  for(let i=-4;i<=4;i++){
+    const d=new Date(shown.getFullYear(),shown.getMonth()+i,1);
+    const b=el('button',i?'':'here',show(d,{month:'short'}));
+    b.append(el('small','',d.getFullYear()));
+    b.style.transform=`translateX(-50%) translateX(${Math.sin(i*.3)*42}vw) rotateY(${i*17}deg) scale(${1-Math.abs(i)*.08})`;
+    b.style.opacity=1-Math.abs(i)*.18;b.style.zIndex=9-Math.abs(i);
+    b.onclick=()=>turn(i);
+    box.append(b);
+  }
+}
+// spin the wheel by n months (or weeks or days in the other views)
+function turn(n){
+  if(!n) return;
+  step(n);
+  if($('view').animate&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+    $('view').animate([{transform:`perspective(1400px) translateX(${Math.sign(n)*35}%) rotateY(${Math.sign(n)*55}deg)`,opacity:.2},{transform:'none',opacity:1}],{duration:350,easing:'ease-out'});
+}
+let spun=0, from=null;
+for(const id of ['wheel','view']){
+  $(id).addEventListener?.('wheel',e=>{
+    const sideways=Math.abs(e.deltaX)>Math.abs(e.deltaY);
+    if(data.view!=='month'||(id==='view'&&!sideways&&$('view').scrollHeight>$('view').clientHeight+2)) return;
+    e.preventDefault();
+    if(Date.now()-spun<300) return;
+    spun=Date.now();turn((sideways?e.deltaX:e.deltaY)>0?1:-1);
+  },{passive:false});
+  $(id).addEventListener?.('touchstart',e=>from=[e.touches[0].clientX,e.touches[0].clientY],{passive:true});
+  $(id).addEventListener?.('touchend',e=>{
+    if(!from||data.view!=='month') return;
+    const x=e.changedTouches[0].clientX-from[0], y=e.changedTouches[0].clientY-from[1];
+    from=null;
+    if(Math.abs(x)<50||Math.abs(x)<Math.abs(y)) return;
+    turn((x<0?1:-1)*Math.max(1,Math.round(Math.abs(x)/150)));
+  },{passive:true});
+}
 $('now').onclick=()=>{shown=new Date();render()};
 document.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>go(shown,b.dataset.v));
  
